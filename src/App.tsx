@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
@@ -7,60 +7,41 @@ import { Button } from "./components/ui/button";
 function App() {
     const [greetMsg, setGreetMsg] = useState("");
     const [name, setName] = useState("");
+    const [notes, setNotes] = useState<{ id: number; text: string }[]>([]);
+
+    useEffect(() => {
+        invoke("get_characters").then((characters) => console.log(characters));
+    }, []);
 
     async function greet() {
+        setName("Dan");
         // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
         setGreetMsg(await invoke("greet", { name }));
     }
 
+    async function addNote() {
+        const note = await invoke<{ id: number; text: string }>("add_note", {
+            text: "A note",
+        });
+        setNotes([...notes, note]);
+    }
+
+    function clear() {
+        setGreetMsg("");
+        setNotes([]);
+    }
+
     return (
-        <main className="container">
-            <h1 className="text-3xl font-bold underline text-blue-600">
-                Welcome to Tauri + React
-            </h1>
-
-            <Button>HEEEEY</Button>
-
-            <div className="row">
-                <a href="https://vite.dev" target="_blank">
-                    <img
-                        src="/vite.svg"
-                        className="logo vite"
-                        alt="Vite logo"
-                    />
-                </a>
-                <a href="https://tauri.app" target="_blank">
-                    <img
-                        src="/tauri.svg"
-                        className="logo tauri"
-                        alt="Tauri logo"
-                    />
-                </a>
-                <a href="https://react.dev" target="_blank">
-                    <img
-                        src={reactLogo}
-                        className="logo react"
-                        alt="React logo"
-                    />
-                </a>
-            </div>
-            <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-            <form
-                className="row"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    greet();
-                }}
-            >
-                <input
-                    id="greet-input"
-                    onChange={(e) => setName(e.currentTarget.value)}
-                    placeholder="Enter a name..."
-                />
-                <button type="submit">Greet</button>
-            </form>
+        <main>
+            <Button onClick={greet}>Say hello</Button>
+            <Button onClick={clear}>Clear</Button>
             <p>{greetMsg}</p>
+            <Button onClick={addNote}>Add note</Button>
+            <ul>
+                {notes.map((note) => (
+                    <li key={note.id}>{note.text}</li>
+                ))}
+            </ul>
         </main>
     );
 }
