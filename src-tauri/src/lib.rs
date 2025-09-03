@@ -3,6 +3,8 @@
 mod commands;
 mod db;
 mod models;
+mod services;
+mod mappers;
 
 use rusqlite::Connection;
 use std::path::PathBuf;
@@ -14,9 +16,11 @@ pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let db_path = get_data_dir(app)?;
-            let mut conn: Connection = db::get_conn(&db_path)?;
-            db::init_db(&mut conn)?;
-            app.manage(Mutex::new(conn));
+            let mut conn: Connection = db::init::get_conn(&db_path)?;
+            db::init::init_db(&mut conn)?;
+            app.manage(db::init::Db {
+                conn: Mutex::new(conn),
+            });
 
             #[cfg(debug_assertions)] // only include this code on debug builds
             {
@@ -28,7 +32,10 @@ pub fn run() {
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![commands::get_characters])
+        .invoke_handler(tauri::generate_handler![
+            commands::characters_cmd::get_characters,
+            commands::rules_cmd::get_rules
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
