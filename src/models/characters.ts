@@ -1,12 +1,6 @@
-export type StatId = 1 | 2 | 3 | 4 | 5 | 6;
-export type CharacterStats = Record<StatId, number>;
+import { StatId } from "./rules";
 
-export type Stat = {
-    id: StatId;
-    key: string;
-    name: string;
-    compendiumText: string;
-};
+export type CharacterStats = Record<StatId, number>;
 
 export interface Character {
     id: string;
