@@ -1,23 +1,23 @@
-import { Character } from "@/models/characters";
-import {
-    Accordion,
-    AccordionItem,
-    AccordionTrigger,
-    AccordionContent,
-} from "@radix-ui/react-accordion";
-import { ChevronDownIcon } from "lucide-react";
+import { Character } from "@/characters/0_domain/character";
 import {
     Card,
+    CardContent,
+    CardDescription,
     CardHeader,
     CardTitle,
-    CardDescription,
-    CardContent,
-} from "../ui-custom/card";
-import { Lead } from "../ui-custom/typography";
-import Stats from "./Stats";
-import CharacterHp from "./CharacterHp";
+} from "@/components/ui-custom/card";
+import { Lead } from "@/components/ui-custom/typography";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@radix-ui/react-accordion";
+import { ChevronDownIcon } from "lucide-react";
 import AbilitiesAndSaves from "./AbilitiesAndSaves";
 import Background from "./Background";
+import CharacterHp from "./CharacterHp";
+import Stats from "./Stats";
 
 export default function CharacterSummary({
     character,
@@ -51,23 +51,17 @@ export default function CharacterSummary({
                     <div className="text-muted-foreground">
                         P. perception:{" "}
                         <span className="text-primary">
-                            !!
-                            {/* {character.passivePerception} */}
+                            {character.passivePerception}
                         </span>
                     </div>
 
                     <Lead>
-                        AC:{" "}
-                        <span className="text-primary">
-                            !!
-                            {/* {character.armorClass} */}
-                        </span>
+                        AC: <span className="text-primary">{character.ac}</span>
                     </Lead>
                     <div className="text-muted-foreground">
                         P. investigation:{" "}
                         <span className="text-primary">
-                            !!
-                            {/* {character.passiveInvestigation} */}
+                            {character.passiveInvestigation}
                         </span>
                     </div>
                 </div>
@@ -84,8 +78,8 @@ export default function CharacterSummary({
                         </AccordionTrigger>
                         <AccordionContent>
                             <AbilitiesAndSaves
-                                skillIds={character.skills}
-                                saveIds={character.saves}
+                                skills={character.skills}
+                                saves={character.saves}
                             />
                         </AccordionContent>
                     </AccordionItem>

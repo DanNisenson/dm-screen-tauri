@@ -1,6 +1,6 @@
 "use client";
 
-import { CharacterEntity } from "@/lib/data/character.entity";
+import { Character } from "@/characters/0_domain/character";
 import { useEffect, useRef, useState } from "react";
 
 const debounce = (func: () => void, delay: number) => {
@@ -18,8 +18,8 @@ export default function CharacterHp({
     character,
     saveCurrentHp,
 }: {
-    character: CharacterEntity;
-    saveCurrentHp: (id: CharacterEntity["id"], currentHp: number) => void;
+    character: Character;
+    saveCurrentHp: (id: Character["id"], currentHp: number) => void;
 }) {
     const [currentHp, setCurrentHp] = useState<string>("0");
     const [width, setWidth] = useState(24);
@@ -55,7 +55,9 @@ export default function CharacterHp({
             <span className="opacity-0 absolute" ref={span}>
                 {currentHp}
             </span>
-            <div className="text-muted-foreground text-xl">/{character.hp}</div>
+            <div className="text-muted-foreground text-xl">
+                /{character.maxHp}
+            </div>
         </div>
     );
 }

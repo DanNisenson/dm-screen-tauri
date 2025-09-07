@@ -1,5 +1,6 @@
-import CharacterSummary from "@/components/characters/CharacterSummary";
-import { Character } from "@/models/characters";
+import { Character } from "@/characters/0_domain/character";
+import { getCharacters } from "@/characters/1_application/get-characters.usecase";
+import CharacterSummary from "@/characters/2_infra/ui/components/CharacterSummary";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 
@@ -7,10 +8,11 @@ export default function CharactersPage() {
     const [characters, setCharacters] = useState<Character[]>([]);
 
     useEffect(() => {
-        invoke<Character[]>("get_characters").then((characters) => {
-            console.log(characters);
+        const fetchCharacters = async () => {
+            const characters = await getCharacters();
             setCharacters(characters);
-        });
+        };
+        fetchCharacters();
     }, []);
 
     const goToCharacterDetails = (id: string) => {
@@ -35,7 +37,7 @@ export default function CharactersPage() {
 
     return (
         <div className="flex flex-wrap gap-4">
-            {characters.map((c: Character) => (
+            {characters.map((c) => (
                 <CharacterSummary
                     key={c.id}
                     character={c}
