@@ -1,20 +1,21 @@
+import { useState } from "react";
 import "./App.css";
 import { RulesProvider, useRules } from "./context/rules-context";
 import { ThemeProvider } from "./context/theme-provider";
 import Layout from "./layout/layout";
-import CharactersPage from "./characters/2_infra/ui/pages/CharactersPage";
+import { Page, PAGES } from "./routes/pages";
 
 function App() {
+    const [page, setPage] = useState<Page>("characters");
+
     return (
-        <RulesProvider>
-            <ThemeProvider defaultTheme="dark">
-                <Layout>
-                    <WithRules>
-                        <CharactersPage />
-                    </WithRules>
+        <ThemeProvider defaultTheme="dark">
+            <RulesProvider>
+                <Layout setPage={setPage}>
+                    <WithRules>{PAGES[page].component}</WithRules>
                 </Layout>
-            </ThemeProvider>
-        </RulesProvider>
+            </RulesProvider>
+        </ThemeProvider>
     );
 }
 

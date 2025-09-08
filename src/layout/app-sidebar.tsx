@@ -11,26 +11,9 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { Page, PAGES } from "@/routes/pages";
 
-const items = [
-    {
-        title: "Characters",
-        url: "/characters",
-        icon: Smile,
-    },
-    {
-        title: "Monsters",
-        url: "/monsters",
-        icon: Angry,
-    },
-    {
-        title: "Fights",
-        url: "/fights",
-        icon: Swords,
-    },
-];
-
-export function AppSidebar() {
+export function AppSidebar({ setPage }: { setPage: (page: Page) => void }) {
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader className="pb-10">Hi!</SidebarHeader>
@@ -40,13 +23,13 @@ export function AppSidebar() {
                     <SidebarGroupLabel>Application</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {items.map((item) => (
-                                <SidebarMenuItem key={item.title}>
-                                    <SidebarMenuButton asChild>
-                                        <a href={item.url}>
-                                            <item.icon />
-                                            <span>{item.title}</span>
-                                        </a>
+                            {Object.entries(PAGES).map(([key, value]) => (
+                                <SidebarMenuItem key={value.title}>
+                                    <SidebarMenuButton
+                                        onClick={() => setPage(key as Page)}
+                                    >
+                                        <value.icon />
+                                        <span>{value.title}</span>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             ))}
