@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use crate::db::characters_repo;
+use crate::db::monsters_repo;
 
 // App state wrapper for sharing the DB connection safely across commands
 pub struct Db {
@@ -49,6 +50,7 @@ pub fn init_db(conn: &mut Connection) -> Result<(), String> {
 
     // Seed data for v1
     characters_repo::seed_mock_character(conn)?;
+    monsters_repo::seed_monsters(conn)?;
 
     Ok(())
 }

@@ -23,13 +23,13 @@ pub struct CharacterSave {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Character {
+pub struct CharacterTemplate<T> {
     pub ac: i32,
     pub alignment: String,
     pub background: String,
     pub class: String,
     pub current_hp: i32,
-    pub id: i64,
+    pub id: T,
     pub level: i32,
     pub max_hp: i32,
     pub name: String,
@@ -41,3 +41,6 @@ pub struct Character {
     pub skills: Vec<CharacterSkill>,
     pub saves: Vec<CharacterSave>,
 }
+
+pub type Character = CharacterTemplate<i64>;
+pub type NewCharacter = CharacterTemplate<()>;

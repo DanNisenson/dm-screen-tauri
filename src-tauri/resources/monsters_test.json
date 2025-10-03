@@ -1,0 +1,114 @@
+[
+    {
+        "collectionUserId": 0,
+        "isReleased": true,
+        "url": "https://www.dndbeyond.com/monsters/17087-allosaurus",
+        "conditionImmunitiesHtml": "",
+        "sensesHtml": "",
+        "skillsHtml": "Perception +5",
+        "stats": [
+            {
+                "statId": 1,
+                "name": null,
+                "value": 19
+            },
+            {
+                "statId": 2,
+                "name": null,
+                "value": 13
+            },
+            {
+                "statId": 3,
+                "name": null,
+                "value": 17
+            },
+            {
+                "statId": 4,
+                "name": null,
+                "value": 2
+            },
+            {
+                "statId": 5,
+                "name": null,
+                "value": 12
+            },
+            {
+                "statId": 6,
+                "name": null,
+                "value": 5
+            }
+        ],
+        "senses": [],
+        "savingThrows": [],
+        "skills": [
+            {
+                "skillId": 14,
+                "value": 5,
+                "additionalBonus": null
+            }
+        ],
+        "languages": [],
+        "hitPointDice": {
+            "diceCount": 6,
+            "diceValue": 10,
+            "diceMultiplier": 0,
+            "fixedValue": 18,
+            "diceString": "6d10 + 18"
+        },
+        "swarm": null,
+        "movements": [
+            {
+                "movementId": 1,
+                "speed": 60,
+                "notes": null
+            }
+        ],
+        "homebrewStatus": 0,
+        "initiativeBonus": null,
+        "id": 17087,
+        "entityTypeId": 779871897,
+        "name": "Allosaurus",
+        "alignmentId": 10,
+        "sizeId": 5,
+        "typeId": 2,
+        "armorClass": 13,
+        "armorClassDescription": "(natural armor)",
+        "averageHitPoints": 51,
+        "passivePerception": 15,
+        "isHomebrew": false,
+        "challengeRatingId": 6,
+        "sourceId": 1,
+        "sourcePageNumber": 116,
+        "isLegendary": false,
+        "isMythic": false,
+        "hasLair": false,
+        "avatarUrl": "https://www.dndbeyond.com/avatars/4675/664/636747837303835953.jpeg",
+        "largeAvatarUrl": null,
+        "basicAvatarUrl": null,
+        "version": null,
+        "subTypes": [],
+        "environments": [5],
+        "tags": ["Dinosaur"],
+        "sources": [
+            {
+                "sourceId": 1,
+                "pageNumber": 116,
+                "sourceType": 1
+            }
+        ],
+        "damageAdjustments": [],
+        "conditionImmunities": [],
+        "specialTraitsDescription": "<p><em><strong>Pounce.</strong></em> If the allosaurus moves at least 30 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the allosaurus can make one bite attack against it as a bonus action.</p>",
+        "actionsDescription": "<p><em><strong>Bite.</strong> Melee Weapon Attack:</em> +6 to hit, reach 5 ft., one target. <em>Hit:</em> 15 (2d10 + 4) piercing damage.</p>\r\n<p><em><strong>Claw. </strong></em><em>Melee Weapon Attack:</em> +6 to hit, reach 5 ft., one target. <em>Hit:</em> 8 (1d8 + 4) slashing damage.</p>",
+        "reactionsDescription": "",
+        "legendaryActionsDescription": "",
+        "mythicActionsDescription": "",
+        "bonusActionsDescription": "",
+        "characteristicsDescription": "<p>The allosaurus is a predatory dinosaur of great size, strength, and speed. It can run down almost any prey over open ground, pouncing to pull creatures down with its wicked claws.</p>",
+        "lairDescription": "",
+        "languageDescription": null,
+        "languageNote": "",
+        "hideCr": false,
+        "isLegacy": true
+    }
+]

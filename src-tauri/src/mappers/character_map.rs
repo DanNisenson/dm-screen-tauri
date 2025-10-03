@@ -3,8 +3,6 @@ use rusqlite::Row;
 use crate::models::{Character, CharacterSave, CharacterSkill, CharacterStat};
 
 pub fn row_to_character(row: &Row) -> rusqlite::Result<Character> {
-    println!("{:#?}", row);
-
     let stats_json: String = row.get("stats")?;
     let stats: Vec<CharacterStat> =
         serde_json::from_str(&stats_json).unwrap_or_default();
