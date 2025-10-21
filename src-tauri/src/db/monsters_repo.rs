@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection, Row};
+use rusqlite::{named_params, params, Connection, Row};
 
 use crate::{
     db::entities::MonsterSeed, 
@@ -7,12 +7,16 @@ use crate::{
     }
 };
 
-pub fn fetch_monsters(conn: &Connection) -> Result<Vec<Monster>, String> {
+pub fn fetch_monsters(conn: &Connection, limit: i32, name_filter: Option<String>) -> Result<Vec<Monster>, String> {
     let sql = include_str!("./queries/select_monsters.sql");
     let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
+    let pattern: Option<String> = name_filter.map(|s| format!("%{}%", s));
 
     let monsters = stmt
-        .query_map([], |row| map_monster_from_row(row))
+        .query_map(
+            named_params! { ":limit": limit, ":name_filter": pattern }, 
+            |row| map_monster_from_row(row)
+        )
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| e.to_string())?;

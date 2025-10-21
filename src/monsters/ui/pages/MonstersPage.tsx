@@ -4,10 +4,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui-custom/card";
-import { getMonstersInvoke } from "@/monsters/integration/monsters.adapter";
-import { useEffect, useState } from "react";
 import MonstersList from "../components/MonstersList";
-import { MonsterSummary } from "@/monsters/monster";
 
 export default function MonstersPage() {
     return (

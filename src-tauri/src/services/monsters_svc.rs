@@ -3,8 +3,12 @@ use crate::{
 };
 use rusqlite::Connection;
 
-pub fn list(conn: &Connection) -> Result<Vec<Monster>, String> {
-    match fetch_monsters(conn) {
+pub fn list(
+    conn: &Connection,
+    limit: i32,
+    name_filter: Option<String>,
+) -> Result<Vec<Monster>, String> {
+    match fetch_monsters(conn, limit, name_filter) {
         Ok(monsters) => Ok(monsters),
         Err(e) => {
             #[cfg(debug_assertions)]

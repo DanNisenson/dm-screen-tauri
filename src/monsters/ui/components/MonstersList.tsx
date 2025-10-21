@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { getMonstersInvoke } from "@/monsters/integration/monsters.adapter";
 import { MonsterSummary } from "@/monsters/monster";
 import { Separator } from "@radix-ui/react-separator";
-import { Link } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function MonstersList() {
@@ -21,9 +20,11 @@ export default function MonstersList() {
 
     useEffect(() => {
         const fetchMonsters = async () => {
-            const dtos = await getMonstersInvoke();
+            console.log("fetching monsters", search);
+            const dtos = await getMonstersInvoke(25, search);
             const mapped = dtos.map((m) => MonsterSummary.fromDto(m));
             setMonsters(mapped);
+            console.log("fetched monsters", mapped);
         };
         fetchMonsters();
 

@@ -115,5 +115,7 @@ LEFT JOIN senses_cte ON p.id = senses_cte.participant_id
 LEFT JOIN skills_cte ON p.id = skills_cte.monster_id
 LEFT JOIN languages_cte ON p.id = languages_cte.participant_id
 LEFT JOIN movements_cte ON p.id = movements_cte.participant_id
-WHERE p.type = 'monster'
-LIMIT 10;
+WHERE
+    p.type = 'monster'
+    AND (:name_filter IS NULL OR p.name LIKE :name_filter)
+LIMIT :limit;
