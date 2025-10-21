@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+pub mod monster_models;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterStat {

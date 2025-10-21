@@ -1,4 +1,5 @@
 import CharactersPage from "@/characters/2_infra/ui/pages/CharactersPage";
+import MonstersPage from "@/monsters/ui/pages/MonstersPage";
 import { Angry, Smile, Swords } from "lucide-react";
 
 export const PAGES = {
@@ -9,7 +10,7 @@ export const PAGES = {
     },
     monsters: {
         title: "Monsters",
-        component: <div>Monsters</div>,
+        component: <MonstersPage />,
         icon: Angry,
     },
     fights: {

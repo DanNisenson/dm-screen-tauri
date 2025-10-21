@@ -1,6 +1,133 @@
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, Row};
 
-use crate::db::entities;
+use crate::{
+    db::entities::MonsterSeed, 
+    models::monster_models::{
+        Monster, MonsterHitPointDice, MonsterLanguage, MonsterMovement, MonsterSense, MonsterSkill, ParticipantStat
+    }
+};
+
+pub fn fetch_monsters(conn: &Connection) -> Result<Vec<Monster>, String> {
+    let sql = include_str!("./queries/select_monsters.sql");
+    let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
+
+    let monsters = stmt
+        .query_map([], |row| map_monster_from_row(row))
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+
+    #[cfg(debug_assertions)]
+    println!("{} monsters fetched", monsters.len());
+
+    Ok(monsters)
+}
+
+fn map_monster_from_row(
+    row: &Row,
+) -> Result<Monster, rusqlite::Error> {
+    let hp_dice = MonsterHitPointDice {
+        dice_count: row.get("hp_dice_count").unwrap(),
+        dice_value: row.get("hp_dice_value").unwrap(),
+        dice_multiplier: row.get("hp_dice_multiplier").unwrap(),
+        fixed_value: row.get("hp_fixed_value").unwrap(),
+        dice_string: get_dice_string(
+            row.get("hp_dice_count").unwrap(),
+            row.get("hp_dice_value").unwrap(),
+            row.get("hp_dice_multiplier").unwrap(),
+            row.get("hp_fixed_value").unwrap(),
+        ),
+    };
+    let stats_json: String = row.get("stats").unwrap();
+    let stats: Vec<ParticipantStat> =
+        serde_json::from_str(&stats_json).unwrap_or_default();
+        let senses_json: String = row.get("senses").unwrap();
+        let senses: Vec<MonsterSense> =
+        serde_json::from_str(&senses_json).unwrap_or_default();
+        let skills_json: String = row.get("skills").unwrap();
+        let skills: Vec<MonsterSkill> =
+        serde_json::from_str(&skills_json).unwrap_or_default();
+    let languages_json: String = row.get("languages").unwrap();
+    let languages: Vec<MonsterLanguage> =
+        serde_json::from_str(&languages_json).unwrap_or_default();
+    let movements_json: String = row.get("movements").unwrap();
+    let movements: Vec<MonsterMovement> =
+        serde_json::from_str(&movements_json).unwrap_or_default();
+
+    let monster = Monster {
+        hit_point_dice: Some(hp_dice),
+        stats,
+        senses,
+        skills,
+        languages,
+        movements,
+        id: row.get("id").unwrap(),
+        name: row.get("name").unwrap(),
+        condition_immunities_html: row
+            .get("condition_immunities_html")
+            .unwrap(),
+        senses_html: row.get("senses_html").unwrap(),
+        skills_html: row.get("skills_html").unwrap(),
+        initiative_bonus: row.get("initiative_bonus").unwrap(),
+        alignment_id: row.get("alignment_id").unwrap(),
+        size_id: row.get("size_id").unwrap(),
+        type_id: row.get("type_id").unwrap(),
+        armor_class: row.get("armor_class").unwrap(),
+        armor_class_description: row.get("armor_class_description").unwrap(),
+        average_hit_points: row.get("average_hit_points").unwrap(),
+        passive_perception: row.get("passive_perception").unwrap(),
+        is_homebrew: row.get("is_homebrew").unwrap(),
+        challenge_rating_id: row.get("challenge_rating_id").unwrap(),
+        source_id: row.get("source_id").unwrap(),
+        source_page_number: row.get("source_page_number").unwrap(),
+        is_legendary: row.get("is_legendary").unwrap(),
+        is_mythic: row.get("is_mythic").unwrap(),
+        has_lair: row.get("has_lair").unwrap(),
+        avatar_url: row.get("avatar_url").unwrap(),
+        large_avatar_url: row.get("large_avatar_url").unwrap(),
+        basic_avatar_url: row.get("basic_avatar_url").unwrap(),
+        special_traits_description: row
+            .get("special_traits_description")
+            .unwrap(),
+        actions_description: row.get("actions_description").unwrap(),
+        reactions_description: row.get("reactions_description").unwrap(),
+        legendary_actions_description: row
+            .get("legendary_actions_description")
+            .unwrap(),
+        mythic_actions_description: row
+            .get("mythic_actions_description")
+            .unwrap(),
+        bonus_actions_description: row
+            .get("bonus_actions_description")
+            .unwrap(),
+        characteristics_description: row
+            .get("characteristics_description")
+            .unwrap(),
+        lair_description: row.get("lair_description").unwrap(),
+        language_description: row.get("language_description").unwrap(),
+        language_note: row.get("language_note").unwrap(),
+        is_legacy: row.get("is_legacy").unwrap(),
+    };
+    Ok(monster)
+}
+
+fn get_dice_string(
+    dice_count: i32,
+    dice_value: i32,
+    dice_multiplier: i32,
+    fixed_value: i32,
+) -> String {
+    let mut str: String = format!("{}d{}", dice_count, dice_value);
+    if dice_multiplier > 0 {
+        str.push_str(format!("x{}", dice_multiplier).as_str());
+    }
+    if fixed_value > 0 {
+        str.push_str(format!(" + {}", fixed_value).as_str());
+    } else if fixed_value < 0 {
+        str.push_str(format!(" - {}", fixed_value).as_str());
+    }
+    str
+}
 
 pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
     let monsters = include_str!("../../resources/monsters.json");
@@ -22,30 +149,30 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
     let mut monsters_parsed = Vec::new();
     let mut skipped_count = 0;
 
-    for (_, monster_value) in monsters_array.iter().enumerate() {
+    for (i, monster_value) in monsters_array.iter().enumerate() {
         // Try to deserialize into the Monster struct
-        match serde_json::from_value::<entities::Monster>(monster_value.clone())
+        match serde_json::from_value::<MonsterSeed>(monster_value.clone())
         {
             Ok(monster) => {
                 monsters_parsed.push(monster);
             }
-            Err(_) => {
+            Err(e) => {
                 // Log the error but continue with other monsters
-                // println!("\n=== SKIPPING MONSTER AT INDEX {} ===", i);
-                // println!("Error: {}", e);
+                println!("\n=== SKIPPING MONSTER AT INDEX {} ===", i);
+                println!("Error: {}", e);
 
-                // // Print identifying information
-                // if let Some(name) = monster_value.get("name") {
-                //     println!("Name: {}", name);
-                // } else {
-                //     println!("Name: [MISSING]");
-                // }
+                // Print identifying information
+                if let Some(name) = monster_value.get("name") {
+                    println!("Name: {}", name);
+                } else {
+                    println!("Name: [MISSING]");
+                }
 
-                // if let Some(id) = monster_value.get("id") {
-                //     println!("ID: {}", id);
-                // } else {
-                //     println!("ID: [MISSING]");
-                // }
+                if let Some(id) = monster_value.get("id") {
+                    println!("ID: {}", id);
+                } else {
+                    println!("ID: [MISSING]");
+                }
 
                 skipped_count += 1;
                 continue;
@@ -66,7 +193,7 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
 
     for monster in monsters_json {
         conn.execute(
-            "INSERT INTO entities (
+            "INSERT INTO participants (
                 type,
                 name,
                 created_at,
@@ -81,90 +208,88 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
 
+        let participant_id = conn.last_insert_rowid();
+
         conn.execute(
             "INSERT INTO monsters (
-                entity_id,
-                condition_immunities_html,
-                senses_html,
-                skills_html,
-                hp_dice_count,
-                hp_dice_value,
-                hp_dice_multiplier,
-                hp_fixed_value,
-                swarm,
-                initiative_bonus,
-                id,
-                alignment_id,
-                size_id,
-                type_id,
-                armor_class,
-                armor_class_description,
-                average_hit_points,
-                passive_perception,
-                is_homebrew,
-                challenge_rating_id,
-                source_id,
-                source_page_number,
-                is_legendary,
-                is_mythic,
-                has_lair,
-                avatar_url,
-                large_avatar_url,
-                basic_avatar_url,
-                special_traits_description,
-                actions_description,
-                reactions_description,
-                legendary_actions_description,
-                mythic_actions_description,
-                bonus_actions_description,
-                characteristics_description,
-                lair_description,
-                language_description,
-                language_note,
-                is_legacy
-            ) VALUES (
-                $1,
-                $2,
-                $3,
-                $4,
-                $5,
-                $6,
-                $7,
-                $8,
-                $9,
-                $10,
-                $11,
-                $12,
-                $13,
-                $14,
-                $15,
-                $16,
-                $17,
-                $18,
-                $19,
-                $20,
-                $21,
-                $22,
-                $23,
-                $24,
-                $25,
-                $26,
-                $27,
-                $28,
-                $29,
-                $30,
-                $31,
-                $32,
-                $33,
-                $34,
-                $35,
-                $36,
-                $37,
-                $38,
-                $39
-            )",
+                    id,
+                    condition_immunities_html,
+                    senses_html,
+                    skills_html,
+                    hp_dice_count,
+                    hp_dice_value,
+                    hp_dice_multiplier,
+                    hp_fixed_value,
+                    initiative_bonus,
+                    alignment_id,
+                    size_id,
+                    type_id,
+                    armor_class,
+                    armor_class_description,
+                    average_hit_points,
+                    passive_perception,
+                    is_homebrew,
+                    challenge_rating_id,
+                    source_id,
+                    source_page_number,
+                    is_legendary,
+                    is_mythic,
+                    has_lair,
+                    avatar_url,
+                    large_avatar_url,
+                    basic_avatar_url,
+                    special_traits_description,
+                    actions_description,
+                    reactions_description,
+                    legendary_actions_description,
+                    mythic_actions_description,
+                    bonus_actions_description,
+                    characteristics_description,
+                    lair_description,
+                    language_description,
+                    language_note,
+                    is_legacy
+                ) VALUES (
+                    $1,
+                    $2,
+                    $3,
+                    $4,
+                    $5,
+                    $6,
+                    $7,
+                    $8,
+                    $9,
+                    $10,
+                    $11,
+                    $12,
+                    $13,
+                    $14,
+                    $15,
+                    $16,
+                    $17,
+                    $18,
+                    $19,
+                    $20,
+                    $21,
+                    $22,
+                    $23,
+                    $24,
+                    $25,
+                    $26,
+                    $27,
+                    $28,
+                    $29,
+                    $30,
+                    $31,
+                    $32,
+                    $33,
+                    $34,
+                    $35,
+                    $36,
+                    $37
+                )",
             params![
-                conn.last_insert_rowid(),
+                participant_id,
                 monster.condition_immunities_html.unwrap_or_default(),
                 monster.senses_html.unwrap_or_default(),
                 monster.skills_html.unwrap_or_default(),
@@ -175,9 +300,7 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
                     .as_ref()
                     .map_or(0, |d| d.dice_multiplier),
                 monster.hit_point_dice.as_ref().map_or(0, |d| d.fixed_value),
-                monster.swarm,
                 monster.initiative_bonus.unwrap_or(0),
-                monster.id,
                 monster.alignment_id,
                 monster.size_id,
                 monster.type_id,
@@ -209,6 +332,58 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
             ],
         )
         .map_err(|e| e.to_string())?;
+        
+    conn.execute("
+        INSERT INTO participant_stats (participant_id, stat_id, value) 
+        VALUES (?1, ?2, ?3), (?1, ?4, ?5), (?1, ?6, ?7), (?1, ?8, ?9), (?1, ?10, ?11), (?1, ?12, ?13)", 
+        params![
+            participant_id, 
+            monster.stats.get(0).unwrap().stat_id, 
+            monster.stats.get(0).unwrap().value,
+            monster.stats.get(1).unwrap().stat_id,
+            monster.stats.get(1).unwrap().value,
+            monster.stats.get(2).unwrap().stat_id,
+            monster.stats.get(2).unwrap().value,
+            monster.stats.get(3).unwrap().stat_id,
+            monster.stats.get(3).unwrap().value,   
+            monster.stats.get(4).unwrap().stat_id,
+            monster.stats.get(4).unwrap().value,
+            monster.stats.get(5).unwrap().stat_id,
+            monster.stats.get(5).unwrap().value,
+        ])
+        .map_err(|e| e.to_string())?;
+
+        for skill in monster.skills {
+            conn.execute(
+                "INSERT INTO monster_skills (monster_id, skill_id, value) VALUES (?1, ?2, ?3)",
+                params![participant_id, skill.skill_id, skill.value],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+
+        for sense in monster.senses {
+            conn.execute(
+                "INSERT INTO participant_senses (participant_id, sense_id, notes) VALUES (?1, ?2, ?3)",
+                params![participant_id, sense.sense_id, sense.notes],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+       
+        for language in monster.languages {
+            conn.execute(
+                "INSERT INTO participant_languages (participant_id, language_id) VALUES (?1, ?2)",
+                params![participant_id, language.language_id],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        
+        for movement in monster.movements {
+            conn.execute(
+                "INSERT INTO participant_movements (participant_id, movement_id, speed) VALUES (?1, ?2, ?3)",
+                params![participant_id, movement.movement_id, movement.speed],
+            )
+            .map_err(|e| e.to_string())?;
+        }
     }
 
     Ok(())

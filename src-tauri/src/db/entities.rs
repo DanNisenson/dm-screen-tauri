@@ -1,23 +1,17 @@
 use serde::{Deserialize, Serialize};
 
+use crate::models::monster_models::MonsterHitPointDice;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct EntityStat {
+pub struct MonsterSeedStat {
     pub stat_id: i32,
     pub value: i32,
 }
 
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct MonsterSense {
-    pub sense_id: i32,
-    pub notes: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MonsterSkill {
+pub struct MonsterSeedSkill {
     pub skill_id: i32,
     pub value: i32,
     pub additional_bonus: Option<i32>,
@@ -25,29 +19,20 @@ pub struct MonsterSkill {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct MonsterLanguage {
-    pub language_id: i32,
+pub struct MonsterSeedsSense {
+    pub sense_id: i32,
     pub notes: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct MonsterHitPointDice {
-    #[serde(default)]
-    pub dice_count: i32,
-    #[serde(default)]
-    pub dice_value: i32,
-    #[serde(default)]
-    pub dice_multiplier: i32,
-    #[serde(default)]
-    pub fixed_value: i32,
-    #[serde(default)]
-    pub dice_string: String,
+pub struct MonsterSeedsLanguage {
+    pub language_id: i32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct MonsterMovement {
+pub struct MonsterSeedMovement {
     pub movement_id: i32,
     pub speed: i32,
     pub notes: Option<String>,
@@ -55,13 +40,7 @@ pub struct MonsterMovement {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Monster {
-    #[serde(default)]
-    pub collection_user_id: i64,
-    #[serde(default)]
-    pub is_released: bool,
-    #[serde(default)]
-    pub url: Option<String>,
+pub struct MonsterSeed {
     #[serde(default)]
     pub condition_immunities_html: Option<String>,
     #[serde(default)]
@@ -69,20 +48,17 @@ pub struct Monster {
     #[serde(default)]
     pub skills_html: Option<String>,
     #[serde(default)]
-    pub stats: Vec<EntityStat>,
+    pub stats: Vec<MonsterSeedStat>,
     #[serde(default)]
-    pub senses: Vec<MonsterSense>,
+    pub senses: Vec<MonsterSeedsSense>,
     #[serde(default)]
-    pub skills: Vec<MonsterSkill>,
+    pub skills: Vec<MonsterSeedSkill>,
     #[serde(default)]
-    pub languages: Vec<MonsterLanguage>,
+    pub languages: Vec<MonsterSeedsLanguage>,
     #[serde(default)]
     pub hit_point_dice: Option<MonsterHitPointDice>,
-    pub swarm: Option<bool>,
     #[serde(default)]
-    pub movements: Vec<MonsterMovement>,
-    #[serde(default)]
-    pub homebrew_status: i32,
+    pub movements: Vec<MonsterSeedMovement>,
     #[serde(default)]
     pub initiative_bonus: Option<i32>,
     #[serde(default)]
@@ -123,18 +99,6 @@ pub struct Monster {
     pub large_avatar_url: Option<String>,
     #[serde(default)]
     pub basic_avatar_url: Option<String>,
-    pub version: Option<String>,
-    #[serde(default)]
-    pub sub_types: Vec<i32>,
-    #[serde(default)]
-    pub environments: Vec<i32>,
-    #[serde(default)]
-    pub tags: Vec<String>,
-    // pub sources: Vec<MonsterSource>,
-    #[serde(default)]
-    pub damage_adjustments: Vec<i32>,
-    #[serde(default)]
-    pub condition_immunities: Vec<i32>,
     #[serde(default)]
     pub special_traits_description: Option<String>,
     #[serde(default)]
@@ -155,8 +119,6 @@ pub struct Monster {
     pub language_description: Option<String>,
     #[serde(default)]
     pub language_note: Option<String>,
-    #[serde(default)]
-    pub hide_cr: bool,
     #[serde(default)]
     pub is_legacy: bool,
 }

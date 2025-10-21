@@ -2,9 +2,9 @@
 
 mod commands;
 mod db;
+mod mappers;
 mod models;
 mod services;
-mod mappers;
 
 use rusqlite::Connection;
 use std::path::PathBuf;
@@ -34,6 +34,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             commands::characters_cmd::get_characters,
+            commands::monsters_cmd::get_monsters,
             commands::rules_cmd::get_rules
         ])
         .run(tauri::generate_context!())
