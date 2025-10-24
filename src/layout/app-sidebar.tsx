@@ -1,5 +1,3 @@
-import { Angry, Smile, Swords } from "lucide-react";
-
 import {
     Sidebar,
     SidebarContent,
@@ -11,9 +9,11 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Page, PAGES } from "@/routes/pages";
+import { SIDEBAR_PAGES } from "@/routes/pages";
+import { useNavigation } from "@/context/navigation-context";
 
-export function AppSidebar({ setPage }: { setPage: (page: Page) => void }) {
+export function AppSidebar() {
+    const { navigate } = useNavigation();
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader className="pb-10">Hi!</SidebarHeader>
@@ -23,16 +23,18 @@ export function AppSidebar({ setPage }: { setPage: (page: Page) => void }) {
                     <SidebarGroupLabel>Application</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {Object.entries(PAGES).map(([key, value]) => (
-                                <SidebarMenuItem key={value.title}>
-                                    <SidebarMenuButton
-                                        onClick={() => setPage(key as Page)}
-                                    >
-                                        <value.icon />
-                                        <span>{value.title}</span>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
+                            {Object.entries(SIDEBAR_PAGES).map(
+                                ([key, value]) => (
+                                    <SidebarMenuItem key={value.title}>
+                                        <SidebarMenuButton
+                                            onClick={() => navigate(`/${key}`)}
+                                        >
+                                            <value.icon />
+                                            <span>{value.title}</span>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                )
+                            )}
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>

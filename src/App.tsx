@@ -1,19 +1,21 @@
-import { useState } from "react";
 import "./App.css";
+import { NavigationProvider, useNavigation } from "./context/navigation-context";
 import { RulesProvider, useRules } from "./context/rules-context";
 import { ThemeProvider } from "./context/theme-provider";
 import Layout from "./layout/layout";
-import { Page, PAGES } from "./routes/pages";
+import { matchRoute } from "./routes/router";
 
 function App() {
-    const [page, setPage] = useState<Page>("characters");
-
     return (
         <ThemeProvider defaultTheme="dark">
             <RulesProvider>
-                <Layout setPage={setPage}>
-                    <WithRules>{PAGES[page].component}</WithRules>
-                </Layout>
+                <NavigationProvider>
+                    <Layout>
+                        <WithRules>
+                            <Content />
+                        </WithRules>
+                    </Layout>
+                </NavigationProvider>
             </RulesProvider>
         </ThemeProvider>
     );
@@ -23,6 +25,12 @@ function WithRules({ children }: { children: React.ReactNode }) {
     const { isLoading } = useRules();
 
     return <>{isLoading ? <div>Loading...</div> : children}</>;
+}
+
+function Content() {
+    const { path } = useNavigation();
+    const { render, params } = matchRoute(path);
+    return <>{render(params)}</>;
 }
 
 export default App;

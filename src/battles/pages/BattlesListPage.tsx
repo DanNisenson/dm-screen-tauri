@@ -1,5 +1,6 @@
 import { H1, H2 } from "@/components/ui-custom/typography";
 import { Input } from "@/components/ui/input";
+import { useNavigation } from "@/context/navigation-context";
 import { invoke } from "@tauri-apps/api/core";
 import Database from "@tauri-apps/plugin-sql";
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ interface Battle {
 export function BattlesListPage() {
     const [newBattleName, setNewBattleName] = useState<string>("");
     const [battles, setBattles] = useState<Battle[]>([]);
+    const { navigate } = useNavigation();
 
     useEffect(() => {
         getBattles();
@@ -49,7 +51,11 @@ export function BattlesListPage() {
             </div>
             <div className="flex flex-col gap-4">
                 {battles.map((battle) => (
-                    <div key={battle.id}>
+                    <div
+                        key={battle.id}
+                        onClick={() => navigate(`/battles/${battle.id}`)}
+                        className="cursor-pointer hover:underline"
+                    >
                         <H2>{battle.name}</H2>
                         <p>{battle.created_at}</p>
                         <p>{battle.updated_at}</p>
