@@ -1,26 +1,26 @@
-type ParticipantStat = {
+export type ParticipantStat = {
     id: number;
     value: number;
 };
-type MonsterSense = {
+export type MonsterSense = {
     id: number;
     notes: string;
 };
-type MonsterSkill = {
+export type MonsterSkill = {
     id: number;
     value: number;
 };
-type MonsterLanguage = {
+export type MonsterLanguage = {
     id: number;
 };
-type MonsterHitPointDice = {
+export type MonsterHitPointDice = {
     diceCount: number;
     diceValue: number;
     diceMultiplier: number;
     fixedValue: number;
     diceString: string;
 };
-type MonsterMovement = {
+export type MonsterMovement = {
     id: number;
     speed: number;
 };

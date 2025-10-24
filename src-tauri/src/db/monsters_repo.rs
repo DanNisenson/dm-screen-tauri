@@ -45,11 +45,11 @@ fn map_monster_from_row(
     let stats_json: String = row.get("stats").unwrap();
     let stats: Vec<ParticipantStat> =
         serde_json::from_str(&stats_json).unwrap_or_default();
-        let senses_json: String = row.get("senses").unwrap();
-        let senses: Vec<MonsterSense> =
+    let senses_json: String = row.get("senses").unwrap();
+    let senses: Vec<MonsterSense> =
         serde_json::from_str(&senses_json).unwrap_or_default();
-        let skills_json: String = row.get("skills").unwrap();
-        let skills: Vec<MonsterSkill> =
+    let skills_json: String = row.get("skills").unwrap();
+    let skills: Vec<MonsterSkill> =
         serde_json::from_str(&skills_json).unwrap_or_default();
     let languages_json: String = row.get("languages").unwrap();
     let languages: Vec<MonsterLanguage> =
@@ -196,6 +196,8 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
     println!("Inserted {} monsters", monsters_json.len());
 
     for monster in monsters_json {
+        if monster.is_legacy { continue; }
+        
         conn.execute(
             "INSERT INTO participants (
                 type,

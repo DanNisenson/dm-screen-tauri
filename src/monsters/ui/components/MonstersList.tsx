@@ -7,12 +7,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getMonstersInvoke } from "@/monsters/integration/monsters.adapter";
-import { MonsterSummary } from "@/monsters/monster";
+import { Monster } from "@/monsters/monster";
 import { Separator } from "@radix-ui/react-separator";
 import { useEffect, useState } from "react";
 
-export default function MonstersList() {
-    const [monsters, setMonsters] = useState<MonsterSummary[]>([]);
+export default function MonstersList({
+    setMonster,
+}: {
+    setMonster: (monster: Monster) => void;
+}) {
+    const [monsters, setMonsters] = useState<Monster[]>([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [search, setSearch] = useState("");
@@ -22,7 +26,7 @@ export default function MonstersList() {
         const fetchMonsters = async () => {
             console.log("fetching monsters", search);
             const dtos = await getMonstersInvoke(25, search);
-            const mapped = dtos.map((m) => MonsterSummary.fromDto(m));
+            const mapped = dtos.map((m) => Monster.fromDto(m));
             setMonsters(mapped);
             console.log("fetched monsters", mapped);
         };
@@ -60,6 +64,10 @@ export default function MonstersList() {
         setPage(1);
     };
 
+    const handleMonsterClick = (monster: Monster) => {
+        setMonster(monster);
+    };
+
     return (
         <Card className="flex flex-col gap-4 w-[400px] h-full">
             <CardHeader>
@@ -85,6 +93,7 @@ export default function MonstersList() {
                             key={monster.id}
                             variant="ghost"
                             className="grid grid-cols-subgrid col-span-3 text-start"
+                            onClick={() => handleMonsterClick(monster)}
                         >
                             <>
                                 <div>{monster.name}</div>

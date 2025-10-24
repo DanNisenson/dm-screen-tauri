@@ -1,13 +1,14 @@
 import {
     Card,
+    CardContent,
     CardHeader,
     CardTitle,
-    CardContent,
 } from "@/components/ui-custom/card";
-import { MonsterDTO } from "@/monsters/monster.dto";
+import { Monster } from "@/monsters/monster";
+import StatsTable from "./StatsTable";
 
 type Props = {
-    monster?: MonsterDTO | null;
+    monster?: Monster | null;
 };
 
 export default function MonsterDetails({ monster }: Props) {
@@ -24,8 +25,9 @@ export default function MonsterDetails({ monster }: Props) {
         );
     }
 
-    const hpText =
-        `${monster.averageHitPoints} (${monster.hitPointsDice})`.trim();
+    const hpText = `${monster.averageHitPoints} (${
+        monster.hitPointDice!.diceString
+    })`.trim();
 
     // HTML blocks from API
     const traitsHTML = monster.specialTraitsDescription || "";
@@ -39,8 +41,8 @@ export default function MonsterDetails({ monster }: Props) {
             <CardHeader className="pb-2">
                 <CardTitle className="text-2xl">{monster.name}</CardTitle>
                 <div className="text-muted-foreground">
-                    {monster.size} {monster.type} ({monster.subtype.join(", ")}
-                    ), {monster.alignment}
+                    {monster.size} {monster.type}
+                    {/* ({monster.subtype.join(", ")}) */}, {monster.alignment}
                 </div>
             </CardHeader>
 
@@ -55,8 +57,8 @@ export default function MonsterDetails({ monster }: Props) {
                     <div className="font-semibold">AC</div>
                     <div>{monster.armorClass}</div>
 
-                    <div className="font-semibold">Speed</div>
-                    <div>{monster.speed}</div>
+                    <div className="font-semibold">Movement</div>
+                    <div>{monster.movementsString}</div>
 
                     <div className="font-semibold">Initiative</div>
                     <div>{monster.initiativeBonus}</div>
@@ -64,8 +66,8 @@ export default function MonsterDetails({ monster }: Props) {
                     <div className="font-semibold">Senses</div>
                     <div>{monster.sensesString}</div>
 
-                    <div className="font-semibold">P. Perception</div>
-                    <div>{monster.passivePerception}</div>
+                    {/* <div className="font-semibold">P. Perception</div>
+                    <div>{monster.passivePerception}</div> */}
 
                     <div className="font-semibold">Languages</div>
                     <div>{monster.languagesString}</div>
@@ -76,17 +78,19 @@ export default function MonsterDetails({ monster }: Props) {
                     </div> */}
 
                     <div className="font-semibold">CR</div>
-                    <div>{monster.challengeRating}</div>
+                    <div>{monster.cr}</div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-x-2 text-sm">
                     <StatsTable
                         stats={monster.stats.slice(0, 3)}
-                        saves={monster.saves.slice(0, 3)}
+                        // saves={monster.saves.slice(0, 3)}
+                        saves={monster.stats.slice(0, 3)}
                     />
                     <StatsTable
                         stats={monster.stats.slice(3)}
-                        saves={monster.saves.slice(3)}
+                        // saves={monster.saves.slice(3)}
+                        saves={monster.stats.slice(3)}
                     />
                 </div>
 
