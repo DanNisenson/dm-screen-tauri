@@ -1,27 +1,27 @@
 WITH stats_cte AS (
     SELECT
-        participant_id,
+        creature_id,
         JSON_GROUP_ARRAY(
             JSON_OBJECT(
                 'id', stat_id,
                 'value', value
             )
         ) AS stats
-    FROM participant_stats
-    GROUP BY participant_id
+    FROM creature_stats
+    GROUP BY creature_id
 ),
 
 senses_cte AS (
     SELECT
-        participant_id,
+        creature_id,
         JSON_GROUP_ARRAY(
             JSON_OBJECT(
                 'id', sense_id,
                 'notes', notes
             )
         ) AS senses
-    FROM participant_senses
-    GROUP BY participant_id
+    FROM creature_senses
+    GROUP BY creature_id
 ),
 
 skills_cte AS (
@@ -39,19 +39,19 @@ skills_cte AS (
 
 languages_cte AS (
     SELECT
-        participant_id,
+        creature_id,
         JSON_GROUP_ARRAY(
             JSON_OBJECT(
                 'id', language_id
             )
         ) AS languages
-    FROM participant_languages
-    GROUP BY participant_id
+    FROM creature_languages
+    GROUP BY creature_id
 ),
 
 movements_cte AS (
     SELECT
-        participant_id,
+        creature_id,
         JSON_GROUP_ARRAY(
             JSON_OBJECT(
                 'id', movement_id,
@@ -59,8 +59,8 @@ movements_cte AS (
                 'notes', notes
             )
         ) AS movements
-    FROM participant_movements
-    GROUP BY participant_id
+    FROM creature_movements
+    GROUP BY creature_id
 )
 
 SELECT
@@ -108,13 +108,13 @@ SELECT
     COALESCE(skills_cte.skills, '[]') AS skills,
     COALESCE(languages_cte.languages, '[]') AS languages,
     COALESCE(movements_cte.movements, '[]') AS movements
-FROM participants AS p
+FROM creatures AS p
 LEFT JOIN monsters AS m ON p.id = m.id
-LEFT JOIN stats_cte ON p.id = stats_cte.participant_id
-LEFT JOIN senses_cte ON p.id = senses_cte.participant_id
+LEFT JOIN stats_cte ON p.id = stats_cte.creature_id
+LEFT JOIN senses_cte ON p.id = senses_cte.creature_id
 LEFT JOIN skills_cte ON p.id = skills_cte.monster_id
-LEFT JOIN languages_cte ON p.id = languages_cte.participant_id
-LEFT JOIN movements_cte ON p.id = movements_cte.participant_id
+LEFT JOIN languages_cte ON p.id = languages_cte.creature_id
+LEFT JOIN movements_cte ON p.id = movements_cte.creature_id
 WHERE
     p.type = 'monster'
     AND (:name_filter IS NULL OR p.name LIKE :name_filter)

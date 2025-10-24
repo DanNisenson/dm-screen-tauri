@@ -1,4 +1,4 @@
-export type ParticipantStat = {
+export type CreatureStat = {
     id: number;
     value: number;
 };
@@ -29,7 +29,7 @@ export type MonsterDTO = {
     conditionImmunitiesHtml?: string;
     sensesHtml?: string;
     skillsHtml?: string;
-    stats: ParticipantStat[];
+    stats: CreatureStat[];
     senses: MonsterSense[];
     skills: MonsterSkill[];
     languages: MonsterLanguage[];

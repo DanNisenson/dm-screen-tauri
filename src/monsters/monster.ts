@@ -5,7 +5,7 @@ import {
     MonsterMovement,
     MonsterSense,
     MonsterSkill,
-    ParticipantStat,
+    CreatureStat,
 } from "./monster.dto";
 import rules from "@/assets/rules.json";
 
@@ -70,7 +70,7 @@ export class Monster extends MonsterSummary {
         initiative: number,
         senses: MonsterSense[],
         languages: MonsterLanguage[],
-        stats: ParticipantStat[],
+        stats: CreatureStat[],
         // saves: MonsterSave[],
 
         specialTraitsDescription: string,

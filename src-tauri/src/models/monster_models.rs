@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ParticipantStat {
+pub struct CreatureStat {
     pub id: i32,
     pub value: i32,
 }
@@ -59,7 +59,7 @@ pub struct Monster {
     #[serde(default)]
     pub skills_html: Option<String>,
     #[serde(default)]
-    pub stats: Vec<ParticipantStat>,
+    pub stats: Vec<CreatureStat>,
     #[serde(default)]
     pub senses: Vec<MonsterSense>,
     #[serde(default)]

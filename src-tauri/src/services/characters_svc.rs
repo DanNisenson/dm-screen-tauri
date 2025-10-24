@@ -8,6 +8,6 @@ pub fn list(conn: &Connection) -> Result<Vec<models::Character>, String> {
             #[cfg(debug_assertions)]
             println!("Error fetching characters: {}", e);
             Err(e.to_string())
-        },
+        }
     }
 }

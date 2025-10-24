@@ -1,16 +1,16 @@
--- Base participants table
-CREATE TABLE IF NOT EXISTS participants (
+-- Base creatures table
+CREATE TABLE IF NOT EXISTS creatures (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     type TEXT NOT NULL, -- 'character', 'monster', etc.
     name TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_participants_name ON participants (name);
+CREATE INDEX IF NOT EXISTS idx_creatures_name ON creatures (name);
 
 -- characters
 CREATE TABLE IF NOT EXISTS characters (
-    id INTEGER PRIMARY KEY REFERENCES participants (id) ON DELETE CASCADE,
+    id INTEGER PRIMARY KEY REFERENCES creatures (id) ON DELETE CASCADE,
     player TEXT NOT NULL,
     race TEXT NOT NULL,
     class TEXT NOT NULL,
@@ -35,7 +35,7 @@ ON character_skills (character_id);
 
 -- monsters
 CREATE TABLE IF NOT EXISTS monsters (
-    id INTEGER PRIMARY KEY REFERENCES participants (id) ON DELETE CASCADE,
+    id INTEGER PRIMARY KEY REFERENCES creatures (id) ON DELETE CASCADE,
     condition_immunities_html VARCHAR(255),
     senses_html VARCHAR(255),
     skills_html VARCHAR(255),
@@ -101,85 +101,106 @@ CREATE TABLE IF NOT EXISTS monster_skills (
 );
 CREATE INDEX IF NOT EXISTS idx_monster_skills_monster
 ON monster_skills (monster_id);
-
--- participant stats
-CREATE TABLE IF NOT EXISTS participant_stats (
-    participant_id INTEGER NOT NULL,
+-- creature stats
+CREATE TABLE IF NOT EXISTS creature_stats (
+    creature_id INTEGER NOT NULL,
     stat_id INTEGER NOT NULL,
     value INTEGER NOT NULL,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_stats_participant
-ON participant_stats (participant_id);
--- participant saves
-CREATE TABLE IF NOT EXISTS participant_saves (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_stats_creature
+ON creature_stats (creature_id);
+-- creature saves
+CREATE TABLE IF NOT EXISTS creature_saves (
+    creature_id INTEGER NOT NULL,
     save_id INTEGER NOT NULL,
     proficiency BOOLEAN NOT NULL DEFAULT 0 CHECK (proficiency IN (0, 1)),
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_saves_participant
-ON participant_saves (participant_id);
--- participant senses
-CREATE TABLE IF NOT EXISTS participant_senses (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_saves_creature
+ON creature_saves (creature_id);
+-- creature senses
+CREATE TABLE IF NOT EXISTS creature_senses (
+    creature_id INTEGER NOT NULL,
     sense_id INTEGER NOT NULL,
     notes TEXT,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_senses_participant
-ON participant_senses (participant_id);
--- participant languages
-CREATE TABLE IF NOT EXISTS participant_languages (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_senses_creature
+ON creature_senses (creature_id);
+-- creature languages
+CREATE TABLE IF NOT EXISTS creature_languages (
+    creature_id INTEGER NOT NULL,
     language_id INTEGER NOT NULL,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_languages_participant
-ON participant_languages (participant_id);
--- participant movements
-CREATE TABLE IF NOT EXISTS participant_movements (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_languages_creature
+ON creature_languages (creature_id);
+-- creature movements
+CREATE TABLE IF NOT EXISTS creature_movements (
+    creature_id INTEGER NOT NULL,
     movement_id INTEGER NOT NULL,
     speed INTEGER NOT NULL,
     notes TEXT,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_movements_participant
-ON participant_movements (participant_id);
--- participant subtypes
-CREATE TABLE IF NOT EXISTS participant_subtypes (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_movements_creature
+ON creature_movements (creature_id);
+-- creature subtypes
+CREATE TABLE IF NOT EXISTS creature_subtypes (
+    creature_id INTEGER NOT NULL,
     subtype_id INTEGER NOT NULL,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_subtypes_participant
-ON participant_subtypes (participant_id);
--- participant environments
-CREATE TABLE IF NOT EXISTS participant_environments (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_subtypes_creature
+ON creature_subtypes (creature_id);
+-- creature environments
+CREATE TABLE IF NOT EXISTS creature_environments (
+    creature_id INTEGER NOT NULL,
     environment_id INTEGER NOT NULL,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_environments_participant
-ON participant_environments (participant_id);
--- participant damage adjustments
-CREATE TABLE IF NOT EXISTS participant_damage_adjustments (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_environments_creature
+ON creature_environments (creature_id);
+-- creature damage adjustments
+CREATE TABLE IF NOT EXISTS creature_damage_adjustments (
+    creature_id INTEGER NOT NULL,
     damage_adjustment_id INTEGER NOT NULL,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_damage_adjustments_participant
-ON participant_damage_adjustments (participant_id);
--- participant condition immunities
-CREATE TABLE IF NOT EXISTS participant_condition_immunities (
-    participant_id INTEGER NOT NULL,
+CREATE INDEX IF NOT EXISTS idx_creature_damage_adjustments_creature
+ON creature_damage_adjustments (creature_id);
+-- creature condition immunities
+CREATE TABLE IF NOT EXISTS creature_condition_immunities (
+    creature_id INTEGER NOT NULL,
     condition_immunity_id INTEGER NOT NULL,
-    FOREIGN KEY (participant_id) REFERENCES participants (id) ON DELETE CASCADE
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS idx_participant_condition_immunities_participant
-ON participant_condition_immunities (participant_id);
+CREATE INDEX IF NOT EXISTS idx_creature_condition_immunities_creature
+ON creature_condition_immunities (creature_id);
 
+
+-- Battles table
+CREATE TABLE IF NOT EXISTS battles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Battle participants table
+CREATE TABLE IF NOT EXISTS battle_participants (
+    battle_id INTEGER NOT NULL,
+    creature_id INTEGER NOT NULL,
+    total_damage INTEGER NOT NULL DEFAULT 0,
+    ac_mod INTEGER NOT NULL DEFAULT 0,
+    initiative INTEGER NOT NULL DEFAULT 0,
+    condition TEXT,
+    concentration INTEGER NOT NULL DEFAULT 0 CHECK (concentration IN (0, 1)),
+    notes TEXT,
+    FOREIGN KEY (battle_id) REFERENCES battles (id) ON DELETE CASCADE,
+    FOREIGN KEY (creature_id) REFERENCES creatures (id) ON DELETE CASCADE
+);
 
 -- RULES
 

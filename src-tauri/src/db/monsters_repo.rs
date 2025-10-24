@@ -1,21 +1,26 @@
 use rusqlite::{named_params, params, Connection, Row};
 
 use crate::{
-    db::entities::MonsterSeed, 
+    db::entities::MonsterSeed,
     models::monster_models::{
-        Monster, MonsterHitPointDice, MonsterLanguage, MonsterMovement, MonsterSense, MonsterSkill, ParticipantStat
-    }
+        CreatureStat, Monster, MonsterHitPointDice, MonsterLanguage,
+        MonsterMovement, MonsterSense, MonsterSkill,
+    },
 };
 
-pub fn fetch_monsters(conn: &Connection, limit: i32, name_filter: Option<String>) -> Result<Vec<Monster>, String> {
+pub fn fetch_monsters(
+    conn: &Connection,
+    limit: i32,
+    name_filter: Option<String>,
+) -> Result<Vec<Monster>, String> {
     let sql = include_str!("./queries/select_monsters.sql");
     let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
     let pattern: Option<String> = name_filter.map(|s| format!("%{}%", s));
 
     let monsters = stmt
         .query_map(
-            named_params! { ":limit": limit, ":name_filter": pattern }, 
-            |row| map_monster_from_row(row)
+            named_params! { ":limit": limit, ":name_filter": pattern },
+            |row| map_monster_from_row(row),
         )
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
@@ -27,9 +32,7 @@ pub fn fetch_monsters(conn: &Connection, limit: i32, name_filter: Option<String>
     Ok(monsters)
 }
 
-fn map_monster_from_row(
-    row: &Row,
-) -> Result<Monster, rusqlite::Error> {
+fn map_monster_from_row(row: &Row) -> Result<Monster, rusqlite::Error> {
     let hp_dice = MonsterHitPointDice {
         dice_count: row.get("hp_dice_count").unwrap(),
         dice_value: row.get("hp_dice_value").unwrap(),
@@ -43,7 +46,7 @@ fn map_monster_from_row(
         ),
     };
     let stats_json: String = row.get("stats").unwrap();
-    let stats: Vec<ParticipantStat> =
+    let stats: Vec<CreatureStat> =
         serde_json::from_str(&stats_json).unwrap_or_default();
     let senses_json: String = row.get("senses").unwrap();
     let senses: Vec<MonsterSense> =
@@ -155,8 +158,7 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
 
     for (i, monster_value) in monsters_array.iter().enumerate() {
         // Try to deserialize into the Monster struct
-        match serde_json::from_value::<MonsterSeed>(monster_value.clone())
-        {
+        match serde_json::from_value::<MonsterSeed>(monster_value.clone()) {
             Ok(monster) => {
                 monsters_parsed.push(monster);
             }
@@ -196,10 +198,12 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
     println!("Inserted {} monsters", monsters_json.len());
 
     for monster in monsters_json {
-        if monster.is_legacy { continue; }
-        
+        if monster.is_legacy {
+            continue;
+        }
+
         conn.execute(
-            "INSERT INTO participants (
+            "INSERT INTO creatures (
                 type,
                 name,
                 created_at,
@@ -214,7 +218,7 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
 
-        let participant_id = conn.last_insert_rowid();
+        let creature_id = conn.last_insert_rowid();
 
         conn.execute(
             "INSERT INTO monsters (
@@ -295,7 +299,7 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
                     $37
                 )",
             params![
-                participant_id,
+                creature_id,
                 monster.condition_immunities_html.unwrap_or_default(),
                 monster.senses_html.unwrap_or_default(),
                 monster.skills_html.unwrap_or_default(),
@@ -338,12 +342,12 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
             ],
         )
         .map_err(|e| e.to_string())?;
-        
-    conn.execute("
-        INSERT INTO participant_stats (participant_id, stat_id, value) 
+
+        conn.execute("
+        INSERT INTO creature_stats (creature_id, stat_id, value) 
         VALUES (?1, ?2, ?3), (?1, ?4, ?5), (?1, ?6, ?7), (?1, ?8, ?9), (?1, ?10, ?11), (?1, ?12, ?13)", 
         params![
-            participant_id, 
+            creature_id, 
             monster.stats.get(0).unwrap().stat_id, 
             monster.stats.get(0).unwrap().value,
             monster.stats.get(1).unwrap().stat_id,
@@ -362,31 +366,31 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
         for skill in monster.skills {
             conn.execute(
                 "INSERT INTO monster_skills (monster_id, skill_id, value) VALUES (?1, ?2, ?3)",
-                params![participant_id, skill.skill_id, skill.value],
+                params![creature_id, skill.skill_id, skill.value],
             )
             .map_err(|e| e.to_string())?;
         }
 
         for sense in monster.senses {
             conn.execute(
-                "INSERT INTO participant_senses (participant_id, sense_id, notes) VALUES (?1, ?2, ?3)",
-                params![participant_id, sense.sense_id, sense.notes],
+                "INSERT INTO creature_senses (creature_id, sense_id, notes) VALUES (?1, ?2, ?3)",
+                params![creature_id, sense.sense_id, sense.notes],
             )
             .map_err(|e| e.to_string())?;
         }
-       
+
         for language in monster.languages {
             conn.execute(
-                "INSERT INTO participant_languages (participant_id, language_id) VALUES (?1, ?2)",
-                params![participant_id, language.language_id],
+                "INSERT INTO creature_languages (creature_id, language_id) VALUES (?1, ?2)",
+                params![creature_id, language.language_id],
             )
             .map_err(|e| e.to_string())?;
         }
-        
+
         for movement in monster.movements {
             conn.execute(
-                "INSERT INTO participant_movements (participant_id, movement_id, speed) VALUES (?1, ?2, ?3)",
-                params![participant_id, movement.movement_id, movement.speed],
+                "INSERT INTO creature_movements (creature_id, movement_id, speed) VALUES (?1, ?2, ?3)",
+                params![creature_id, movement.movement_id, movement.speed],
             )
             .map_err(|e| e.to_string())?;
         }

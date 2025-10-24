@@ -1,14 +1,14 @@
 WITH stats_cte AS (
     SELECT
-        participant_id,
+        creature_id,
         JSON_GROUP_ARRAY(
             JSON_OBJECT(
                 'id', stat_id,
                 'value', value
             )
         ) AS stats
-    FROM participant_stats
-    GROUP BY participant_id
+    FROM creature_stats
+    GROUP BY creature_id
 ),
 
 skills_cte AS (
@@ -26,15 +26,15 @@ skills_cte AS (
 
 saves_cte AS (
     SELECT
-        participant_id,
+        creature_id,
         JSON_GROUP_ARRAY(
             JSON_OBJECT(
                 'id', save_id,
                 'proficiency', proficiency
             )
         ) AS saves
-    FROM participant_saves
-    GROUP BY participant_id
+    FROM creature_saves
+    GROUP BY creature_id
 )
 
 SELECT
@@ -54,10 +54,10 @@ SELECT
     COALESCE(stats.stats, '[]') AS stats,
     COALESCE(skills.skills, '[]') AS skills,
     COALESCE(saves.saves, '[]') AS saves
-FROM participants AS p
+FROM creatures AS p
 LEFT JOIN characters AS c ON p.id = c.id
-LEFT JOIN stats_cte AS stats ON p.id = stats.participant_id
+LEFT JOIN stats_cte AS stats ON p.id = stats.creature_id
 LEFT JOIN skills_cte AS skills ON p.id = skills.character_id
-LEFT JOIN saves_cte AS saves ON p.id = saves.participant_id
+LEFT JOIN saves_cte AS saves ON p.id = saves.creature_id
 WHERE p.type = 'character'
 LIMIT 10;

@@ -47,19 +47,19 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
     };
 
     conn.execute(
-        "INSERT INTO participants (name, type) \
+        "INSERT INTO creatures (name, type) \
         VALUES (?1, ?2)",
         params![character.name, "character".to_string()],
     )
     .map_err(|e| e.to_string())?;
 
-    let participant_id = conn.last_insert_rowid();
+    let creature_id = conn.last_insert_rowid();
 
     conn.execute(
         "INSERT INTO characters (id, player, race, class, level, background, alignment, max_hp, current_hp, temp_hp, ac, notes) \
         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
         params![
-            participant_id,
+            creature_id,
             character.player,
             character.race,
             character.class,
@@ -76,9 +76,9 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
     .map_err(|e| e.to_string())?;
 
     conn.execute("
-        INSERT INTO participant_stats (participant_id, stat_id, value) \
+        INSERT INTO creature_stats (creature_id, stat_id, value) \
         VALUES (?1, 1, ?2), (?1, 2, ?3), (?1, 3, ?4), (?1, 4, ?5), (?1, 5, ?6),  (?1, 6, ?7)
-    ", params![participant_id, 11, 10, 12, 14, 16, 18])
+    ", params![creature_id, 11, 10, 12, 14, 16, 18])
     .map_err(|e| e.to_string())?;
 
     conn.execute(
@@ -86,16 +86,16 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
         INSERT INTO character_skills (character_id, skill_id, proficiency) \
         VALUES (?1, 2, ?2), (?1, 3, ?3)
     ",
-        params![participant_id, 1, 0],
+        params![creature_id, 1, 0],
     )
     .map_err(|e| e.to_string())?;
 
     conn.execute(
         "
-        INSERT INTO participant_saves (participant_id, save_id, proficiency) \
+        INSERT INTO creature_saves (creature_id, save_id, proficiency) \
         VALUES (?1, 2, ?2), (?1, 3, ?3)
     ",
-        params![participant_id, 1, 0],
+        params![creature_id, 1, 0],
     )
     .map_err(|e| e.to_string())?;
 
@@ -119,19 +119,19 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
     };
 
     conn.execute(
-        "INSERT INTO participants (name, type) \
+        "INSERT INTO creatures (name, type) \
         VALUES (?1, ?2)",
         params![character2.name, "character".to_string(),],
     )
     .map_err(|e| e.to_string())?;
 
-    let participant_id2 = conn.last_insert_rowid();
+    let creature_id2 = conn.last_insert_rowid();
 
     conn.execute(
         "INSERT INTO characters (id, player, race, class, level, background, alignment, max_hp, current_hp, temp_hp, ac, notes) \
         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
         params![
-            participant_id2,
+            creature_id2,
             character2.player,
             character2.race,
             character2.class,
@@ -148,9 +148,9 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
     .map_err(|e| e.to_string())?;
 
     conn.execute("
-        INSERT INTO participant_stats (participant_id, stat_id, value) \
+        INSERT INTO creature_stats (creature_id, stat_id, value) \
         VALUES (?1, 1, ?2), (?1, 2, ?3), (?1, 3, ?4), (?1, 4, ?5), (?1, 5, ?6),  (?1, 6, ?7)
-    ", params![participant_id2, 11, 10, 12, 14, 16, 18])
+    ", params![creature_id2, 11, 10, 12, 14, 16, 18])
     .map_err(|e| e.to_string())?;
 
     conn.execute(
@@ -158,16 +158,16 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
         INSERT INTO character_skills (character_id, skill_id, proficiency) \
         VALUES (?1, 2, ?2), (?1, 3, ?3)
     ",
-        params![participant_id2, 1, 0],
+        params![creature_id2, 1, 0],
     )
     .map_err(|e| e.to_string())?;
 
     conn.execute(
         "
-        INSERT INTO participant_saves (participant_id, save_id, proficiency) \
+        INSERT INTO creature_saves (creature_id, save_id, proficiency) \
         VALUES (?1, 2, ?2), (?1, 3, ?3)
     ",
-        params![participant_id2, 1, 0],
+        params![creature_id2, 1, 0],
     )
     .map_err(|e| e.to_string())?;
 

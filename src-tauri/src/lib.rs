@@ -14,6 +14,7 @@ use tauri::Manager;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_sql::Builder::new().build())
         .setup(|app| {
             let db_path = get_data_dir(app)?;
             let mut conn: Connection = db::init::get_conn(&db_path)?;
@@ -35,7 +36,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::characters_cmd::get_characters,
             commands::monsters_cmd::get_monsters,
-            commands::rules_cmd::get_rules
+            commands::rules_cmd::get_rules,
+            commands::db_cmd::get_sqlite_db_path
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

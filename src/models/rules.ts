@@ -18,7 +18,7 @@ export type Rules = {
 export type StatId = 1 | 2 | 3 | 4 | 5 | 6;
 export type Stat = {
     compendiumText: string;
-    participantTypeId: number;
+    creatureTypeId: number;
     id: StatId;
     key: string;
     name: string;
@@ -31,7 +31,7 @@ export type StatModifier = {
 
 export type Skill = {
     description: string;
-    participantTypeId: number;
+    creatureTypeId: number;
     id: number;
     name: string;
     stat: number;
@@ -57,7 +57,7 @@ export type ConditionDefinition = {
 };
 export type ConditionLevel = {
     id: number;
-    participantTypeId: number;
+    creatureTypeId: number;
     level: number;
     effect: string;
 };
@@ -110,7 +110,7 @@ export type SpellComponent = {
 
 export type WeaponCategory = {
     id: number;
-    participantTypeId: number;
+    creatureTypeId: number;
     name: string;
 };
 
