@@ -44,8 +44,13 @@ pub fn init_db(conn: &mut Connection) -> Result<(), String> {
 
         conn.execute_batch(include_str!("./migrations/001_init.sql"))
             .map_err(|e| e.to_string())?;
+        conn.execute_batch(include_str!("./migrations/001_views.sql"))
+            .map_err(|e| e.to_string())?;
         conn.execute("PRAGMA user_version = 1;", [])
             .map_err(|e| e.to_string())?;
+
+        #[cfg(debug_assertions)]
+        println!("Migration 1 completed");
     }
 
     // Seed data for v1

@@ -6,12 +6,14 @@ import {
 } from "@/components/ui-custom/card";
 import { Monster } from "@/monsters/monster";
 import StatsTable from "./StatsTable";
+import { Button } from "@/components/ui/button";
 
 type Props = {
     monster?: Monster | null;
+    close?: () => void;
 };
 
-export default function MonsterDetails({ monster }: Props) {
+export default function MonsterDetails({ monster, close }: Props) {
     if (!monster) {
         return (
             <Card className="flex-1">
@@ -39,7 +41,10 @@ export default function MonsterDetails({ monster }: Props) {
     return (
         <Card className="flex-1 h-full">
             <CardHeader className="pb-2">
-                <CardTitle className="text-2xl">{monster.name}</CardTitle>
+                <CardTitle className="text-2xl flex items-center justify-between gap-2">
+                    {monster.name}
+                    {close && <Button onClick={close}>Close</Button>}
+                </CardTitle>
                 <div className="text-muted-foreground">
                     {monster.size} {monster.type}
                     {/* ({monster.subtype.join(", ")}) */}, {monster.alignment}

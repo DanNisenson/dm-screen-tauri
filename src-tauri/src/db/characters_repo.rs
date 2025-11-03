@@ -1,3 +1,4 @@
+use rusqlite::named_params;
 use rusqlite::{params, Connection};
 
 use crate::mappers;
@@ -27,15 +28,17 @@ pub fn fetch_characters(
 // MOCK
 
 pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    println!("Seeding mock characters");
+
     let character = models::NewCharacter {
         ac: 10,
         alignment: "Neutral".to_string(),
         background: "Adventurer".to_string(),
         class: "Wizard".to_string(),
-        current_hp: 10,
         id: (),
         level: 1,
-        max_hp: 10,
+        hp: 10,
         name: "Mock Character".to_string(),
         notes: "Mock character for testing".to_string(),
         player: "Mock Player".to_string(),
@@ -43,35 +46,30 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
         saves: Vec::new(),
         skills: Vec::new(),
         stats: Vec::new(),
-        temp_hp: 0,
     };
 
     conn.execute(
-        "INSERT INTO creatures (name, type) \
-        VALUES (?1, ?2)",
-        params![character.name, "character".to_string()],
+        "INSERT INTO creatures (name, hp, ac, type) \
+        VALUES (:name, :hp, :ac, 'character')",
+        params![character.name, character.hp, character.ac],
     )
     .map_err(|e| e.to_string())?;
 
     let creature_id = conn.last_insert_rowid();
 
     conn.execute(
-        "INSERT INTO characters (id, player, race, class, level, background, alignment, max_hp, current_hp, temp_hp, ac, notes) \
-        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-        params![
-            creature_id,
-            character.player,
-            character.race,
-            character.class,
-            character.level,
-            character.background,
-            character.alignment,
-            character.max_hp,
-            character.current_hp,
-            character.temp_hp,
-            character.ac,
-            character.notes,
-        ],
+        "INSERT INTO characters (id, player, race, class, level, background, alignment, notes) \
+        VALUES (:id, :player, :race, :class, :level, :background, :alignment, :notes)",
+        named_params!{
+            ":id": creature_id,
+            ":player": character.player,
+            ":race": character.race,
+            ":class": character.class,
+            ":level": character.level,
+            ":background": character.background,
+            ":alignment": character.alignment,
+            ":notes": character.notes,
+        }   ,
     )
     .map_err(|e| e.to_string())?;
 
@@ -104,46 +102,44 @@ pub fn seed_mock_character(conn: &mut Connection) -> Result<(), String> {
         alignment: "Neutral".to_string(),
         background: "Adventurer".to_string(),
         class: "Wizard2".to_string(),
-        current_hp: 10,
         id: (),
         level: 1,
-        max_hp: 10,
+        hp: 10,
         name: "Mock Character".to_string(),
         notes: "Mock character for testing".to_string(),
         player: "Mock Player".to_string(),
         race: "Human".to_string(),
-        temp_hp: 0,
         stats: Vec::new(),
         skills: Vec::new(),
         saves: Vec::new(),
     };
 
     conn.execute(
-        "INSERT INTO creatures (name, type) \
-        VALUES (?1, ?2)",
-        params![character2.name, "character".to_string(),],
+        "INSERT INTO creatures (name, hp, ac, type) \
+        VALUES (:name, :hp, :ac, 'character')",
+        named_params! {
+            ":name": character2.name,
+            ":hp": character2.hp,
+            ":ac": character2.ac,
+        },
     )
     .map_err(|e| e.to_string())?;
 
     let creature_id2 = conn.last_insert_rowid();
 
     conn.execute(
-        "INSERT INTO characters (id, player, race, class, level, background, alignment, max_hp, current_hp, temp_hp, ac, notes) \
-        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-        params![
-            creature_id2,
-            character2.player,
-            character2.race,
-            character2.class,
-            character2.level,
-            character2.background,
-            character2.alignment,
-            character2.max_hp,
-            character2.current_hp,
-            character2.temp_hp,
-            character2.ac,
-            character2.notes,
-        ],
+        "INSERT INTO characters (id, player, race, class, level, background, alignment, notes) \
+        VALUES (:id, :player, :race, :class, :level, :background, :alignment, :notes)",
+        named_params!{
+            ":id": creature_id2,
+            ":player": character2.player,
+            ":race": character2.race,
+            ":class": character2.class,
+            ":level": character2.level,
+            ":background": character2.background,
+            ":alignment": character2.alignment,
+            ":notes": character2.notes,
+        },
     )
     .map_err(|e| e.to_string())?;
 

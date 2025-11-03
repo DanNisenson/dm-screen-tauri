@@ -37,12 +37,12 @@ fn map_monster_from_row(row: &Row) -> Result<Monster, rusqlite::Error> {
         dice_count: row.get("hp_dice_count").unwrap(),
         dice_value: row.get("hp_dice_value").unwrap(),
         dice_multiplier: row.get("hp_dice_multiplier").unwrap(),
-        fixed_value: row.get("hp_fixed_value").unwrap(),
+        fixed_value: row.get("hp").unwrap(),
         dice_string: get_dice_string(
             row.get("hp_dice_count").unwrap(),
             row.get("hp_dice_value").unwrap(),
             row.get("hp_dice_multiplier").unwrap(),
-            row.get("hp_fixed_value").unwrap(),
+            row.get("hp").unwrap(),
         ),
     };
     let stats_json: String = row.get("stats").unwrap();
@@ -79,7 +79,7 @@ fn map_monster_from_row(row: &Row) -> Result<Monster, rusqlite::Error> {
         alignment_id: row.get("alignment_id").unwrap(),
         size_id: row.get("size_id").unwrap(),
         type_id: row.get("type_id").unwrap(),
-        armor_class: row.get("armor_class").unwrap(),
+        armor_class: row.get("ac").unwrap(),
         armor_class_description: row.get("armor_class_description").unwrap(),
         average_hit_points: row.get("average_hit_points").unwrap(),
         passive_perception: row.get("passive_perception").unwrap(),
@@ -137,6 +137,9 @@ fn get_dice_string(
 }
 
 pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    println!("Seeding monsters");
+
     let monsters = include_str!("../../resources/monsters.json");
 
     // Parse the JSON into a Value first
@@ -198,23 +201,31 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
     println!("Inserted {} monsters", monsters_json.len());
 
     for monster in monsters_json {
-        if monster.is_legacy {
-            continue;
-        }
+        // if monster.is_legacy {
+        //     continue;
+        // }
 
         conn.execute(
             "INSERT INTO creatures (
                 type,
                 name,
+                hp,
+                ac,
                 created_at,
                 updated_at
             ) VALUES (
                 'monster',
-                ?1,
+                :name,
+                :hp,
+                :ac,
                 CURRENT_TIMESTAMP,
                 CURRENT_TIMESTAMP
             )",
-            params![monster.name],
+            named_params! {
+                ":name": monster.name,
+                ":hp": monster.hit_point_dice.as_ref().map_or(0, |d| d.fixed_value),
+                ":ac": monster.armor_class,
+            },
         )
         .map_err(|e| e.to_string())?;
 
@@ -229,7 +240,6 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
                     hp_dice_count,
                     hp_dice_value,
                     hp_dice_multiplier,
-                    hp_fixed_value,
                     initiative_bonus,
                     alignment_id,
                     size_id,
@@ -260,86 +270,84 @@ pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
                     language_note,
                     is_legacy
                 ) VALUES (
-                    $1,
-                    $2,
-                    $3,
-                    $4,
-                    $5,
-                    $6,
-                    $7,
-                    $8,
-                    $9,
-                    $10,
-                    $11,
-                    $12,
-                    $13,
-                    $14,
-                    $15,
-                    $16,
-                    $17,
-                    $18,
-                    $19,
-                    $20,
-                    $21,
-                    $22,
-                    $23,
-                    $24,
-                    $25,
-                    $26,
-                    $27,
-                    $28,
-                    $29,
-                    $30,
-                    $31,
-                    $32,
-                    $33,
-                    $34,
-                    $35,
-                    $36,
-                    $37
+                    :id,
+                    :condition_immunities_html,
+                    :senses_html,
+                    :skills_html,
+                    :hp_dice_count,
+                    :hp_dice_value,
+                    :hp_dice_multiplier,
+                    :initiative_bonus,
+                    :alignment_id,
+                    :size_id,
+                    :type_id,
+                    :armor_class,
+                    :armor_class_description,
+                    :average_hit_points,
+                    :passive_perception,
+                    :is_homebrew,
+                    :challenge_rating_id,
+                    :source_id,
+                    :source_page_number,
+                    :is_legendary,
+                    :is_mythic,
+                    :has_lair,
+                    :avatar_url,
+                    :large_avatar_url,
+                    :basic_avatar_url,
+                    :special_traits_description,
+                    :actions_description,
+                    :reactions_description,
+                    :legendary_actions_description,
+                    :mythic_actions_description,
+                    :bonus_actions_description,
+                    :characteristics_description,
+                    :lair_description,
+                    :language_description,
+                    :language_note,
+                    :is_legacy
                 )",
-            params![
-                creature_id,
-                monster.condition_immunities_html.unwrap_or_default(),
-                monster.senses_html.unwrap_or_default(),
-                monster.skills_html.unwrap_or_default(),
-                monster.hit_point_dice.as_ref().map_or(0, |d| d.dice_count),
-                monster.hit_point_dice.as_ref().map_or(0, |d| d.dice_value),
-                monster
+            named_params! {
+                ":id": creature_id,
+                ":condition_immunities_html": monster.condition_immunities_html.unwrap_or_default(),
+                ":senses_html": monster.senses_html.unwrap_or_default(),
+                ":skills_html": monster.skills_html.unwrap_or_default(),
+                ":hp_dice_count": monster.hit_point_dice.as_ref().map_or(0, |d| d.dice_count),
+                ":hp_dice_value": monster.hit_point_dice.as_ref().map_or(0, |d| d.dice_value),
+                ":hp_dice_multiplier": monster
                     .hit_point_dice
                     .as_ref()
                     .map_or(0, |d| d.dice_multiplier),
-                monster.hit_point_dice.as_ref().map_or(0, |d| d.fixed_value),
-                monster.initiative_bonus.unwrap_or(0),
-                monster.alignment_id,
-                monster.size_id,
-                monster.type_id,
-                monster.armor_class,
-                monster.armor_class_description.unwrap_or_default(),
-                monster.average_hit_points,
-                monster.passive_perception,
-                monster.is_homebrew,
-                monster.challenge_rating_id,
-                monster.source_id,
-                monster.source_page_number,
-                monster.is_legendary,
-                monster.is_mythic,
-                monster.has_lair,
-                monster.avatar_url.unwrap_or_default(),
-                monster.large_avatar_url.unwrap_or_default(),
-                monster.basic_avatar_url.unwrap_or_default(),
-                monster.special_traits_description.unwrap_or_default(),
-                monster.actions_description.unwrap_or_default(),
-                monster.reactions_description.unwrap_or_default(),
-                monster.legendary_actions_description.unwrap_or_default(),
-                monster.mythic_actions_description.unwrap_or_default(),
-                monster.bonus_actions_description.unwrap_or_default(),
-                monster.characteristics_description.unwrap_or_default(),
-                monster.lair_description.unwrap_or_default(),
-                monster.language_description.unwrap_or_default(),
-                monster.language_note.unwrap_or_default(),
-                monster.is_legacy,
-            ],
+                ":initiative_bonus": monster.initiative_bonus.unwrap_or(0),
+                ":alignment_id": monster.alignment_id,
+                ":size_id": monster.size_id,
+                ":type_id": monster.type_id,
+                ":armor_class": monster.armor_class,
+                ":armor_class_description": monster.armor_class_description.unwrap_or_default(),
+                ":average_hit_points": monster.average_hit_points,
+                ":passive_perception": monster.passive_perception,
+                ":is_homebrew": monster.is_homebrew,
+                ":challenge_rating_id": monster.challenge_rating_id,
+                ":source_id": monster.source_id,
+                ":source_page_number": monster.source_page_number,
+                ":is_legendary": monster.is_legendary,
+                ":is_mythic": monster.is_mythic,
+                ":has_lair": monster.has_lair,
+                ":avatar_url": monster.avatar_url.unwrap_or_default(),
+                ":large_avatar_url": monster.large_avatar_url.unwrap_or_default(),
+                ":basic_avatar_url": monster.basic_avatar_url.unwrap_or_default(),
+                ":special_traits_description": monster.special_traits_description.unwrap_or_default(),
+                ":actions_description": monster.actions_description.unwrap_or_default(),
+                ":reactions_description": monster.reactions_description.unwrap_or_default(),
+                ":legendary_actions_description": monster.legendary_actions_description.unwrap_or_default(),
+                ":mythic_actions_description": monster.mythic_actions_description.unwrap_or_default(),
+                ":bonus_actions_description": monster.bonus_actions_description.unwrap_or_default(),
+                ":characteristics_description": monster.characteristics_description.unwrap_or_default(),
+                ":lair_description": monster.lair_description.unwrap_or_default(),
+                ":language_description": monster.language_description.unwrap_or_default(),
+                ":language_note": monster.language_note.unwrap_or_default(),
+                ":is_legacy": monster.is_legacy,
+            },
         )
         .map_err(|e| e.to_string())?;
 

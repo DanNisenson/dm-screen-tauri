@@ -1,6 +1,5 @@
 import {
     MonsterDTO,
-    MonsterHitPointDice,
     MonsterLanguage,
     MonsterMovement,
     MonsterSense,
@@ -8,6 +7,70 @@ import {
     CreatureStat,
 } from "./monster.dto";
 import rules from "@/assets/rules.json";
+
+export type MonsterRow = {
+    ac: number;
+    actions_description: string;
+    alignment_id: number;
+    armor_class_description: string;
+    avatar_url: string;
+    average_hit_points: number;
+    basic_avatar_url: string;
+    bonus_actions_description: string;
+    challenge_rating_id: number;
+    characteristics_description: string;
+    condition_immunities_html: string;
+    has_lair: number;
+    hp: number;
+    hp_dice_count: number;
+    hp_dice_multiplier: number;
+    hp_dice_value: number;
+    id: number;
+    initiative_bonus: number;
+    is_homebrew: number;
+    is_legacy: number;
+    is_legendary: number;
+    is_mythic: number;
+    lair_description: string;
+    language_description: string;
+    language_note: string | null;
+    languages: string;
+    large_avatar_url: string;
+    legendary_actions_description: string;
+    movements: string;
+    mythic_actions_description: string;
+    name: string;
+    passive_perception: number;
+    reactions_description: string;
+    senses: string;
+    senses_html: string;
+    size_id: number;
+    skills: string;
+    skills_html: string;
+    source_id: number;
+    source_page_number: number;
+    special_traits_description: string;
+    stats: string;
+    type_id: number;
+};
+
+class MonsterHitPointDice {
+    diceString: string;
+    constructor(
+        readonly diceCount: number,
+        readonly diceValue: number,
+        readonly diceMultiplier: number,
+        readonly fixedValue: number
+    ) {
+        this.diceString = `${diceCount}d${diceValue}`;
+        if (diceMultiplier) {
+            this.diceString += ` + ${diceMultiplier}`;
+        }
+        if (fixedValue) {
+            this.diceString += ` + ${fixedValue}`;
+        }
+    }
+}
 
 export class MonsterSummary {
     cr: number;
@@ -135,6 +198,38 @@ export class Monster extends MonsterSummary {
             dto.bonusActionsDescription!,
             dto.reactionsDescription!,
             dto.legendaryActionsDescription!
+        );
+    }
+
+    static fromRow(row: MonsterRow) {
+        return new Monster(
+            row.id,
+            row.name,
+            row.type_id,
+            row.challenge_rating_id,
+            row.size_id,
+            0,
+            row.alignment_id,
+            row.average_hit_points,
+            new MonsterHitPointDice(
+                row.hp_dice_count,
+                row.hp_dice_value,
+                row.hp_dice_multiplier,
+                row.hp
+            ),
+            JSON.parse(row.skills),
+            row.ac,
+            JSON.parse(row.movements),
+            row.initiative_bonus!,
+            JSON.parse(row.senses),
+            JSON.parse(row.languages),
+            JSON.parse(row.stats),
+
+            row.special_traits_description!,
+            row.actions_description!,
+            row.bonus_actions_description!,
+            row.reactions_description!,
+            row.legendary_actions_description!
         );
     }
 

@@ -15,7 +15,7 @@ export default function MonstersPage() {
     return (
         <div className="h-full flex gap-4">
             <div>
-                <MonstersList setMonster={setMonster} />
+                <MonstersList selectMonster={setMonster} />
             </div>
             {monster ? (
                 <MonsterDetails monster={monster} />

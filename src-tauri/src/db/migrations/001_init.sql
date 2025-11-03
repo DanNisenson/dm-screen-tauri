@@ -3,6 +3,8 @@ CREATE TABLE IF NOT EXISTS creatures (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     type TEXT NOT NULL, -- 'character', 'monster', etc.
     name TEXT NOT NULL,
+    hp INTEGER NOT NULL,
+    ac INTEGER NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -17,10 +19,8 @@ CREATE TABLE IF NOT EXISTS characters (
     level INTEGER NOT NULL,
     background TEXT NOT NULL,
     alignment TEXT NOT NULL,
-    max_hp INTEGER NOT NULL,
-    current_hp INTEGER NOT NULL,
-    temp_hp INTEGER NOT NULL,
-    ac INTEGER NOT NULL,
+    -- hp INTEGER NOT NULL,
+    -- ac INTEGER NOT NULL,
     notes TEXT NOT NULL
 );
 -- character skills
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS monsters (
     hp_dice_count INTEGER,
     hp_dice_value INTEGER,
     hp_dice_multiplier INTEGER,
-    hp_fixed_value INTEGER,
+    -- hp_fixed_value INTEGER,
     initiative_bonus INT,
     alignment_id INT,
     size_id INT,
@@ -190,6 +190,7 @@ CREATE TABLE IF NOT EXISTS battles (
 
 -- Battle participants table
 CREATE TABLE IF NOT EXISTS battle_participants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     battle_id INTEGER NOT NULL,
     creature_id INTEGER NOT NULL,
     total_damage INTEGER NOT NULL DEFAULT 0,

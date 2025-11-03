@@ -12,9 +12,11 @@ import { Separator } from "@radix-ui/react-separator";
 import { useEffect, useState } from "react";
 
 export default function MonstersList({
-    setMonster,
+    selectMonster,
+    close,
 }: {
-    setMonster: (monster: Monster) => void;
+    selectMonster: (monster: Monster) => void;
+    close?: () => void;
 }) {
     const [monsters, setMonsters] = useState<Monster[]>([]);
     const [page, setPage] = useState(1);
@@ -65,17 +67,18 @@ export default function MonstersList({
     };
 
     const handleMonsterClick = (monster: Monster) => {
-        setMonster(monster);
+        selectMonster(monster);
     };
 
     return (
         <Card className="flex flex-col gap-4 w-[400px] h-full">
-            <CardHeader>
+            <CardHeader className="flex justify-between">
                 <Input
                     placeholder="Search monsters..."
                     value={search}
                     onChange={(e) => handleSearch(e.target.value)}
                 />
+                {close && <Button onClick={close}>Close</Button>}
             </CardHeader>
 
             <CardContent className="grid grid-cols-[1fr_auto_auto] gap-x-4 overflow-hidden">
