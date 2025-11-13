@@ -54,8 +54,10 @@ pub fn init_db(conn: &mut Connection) -> Result<(), String> {
     }
 
     // Seed data for v1
-    characters_repo::seed_mock_character(conn)?;
     monsters_repo::seed_monsters(conn)?;
+    if cfg!(debug_assertions) {
+        characters_repo::seed_mock_character(conn)?;
+    }
 
     Ok(())
 }

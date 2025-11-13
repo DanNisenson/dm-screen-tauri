@@ -53,7 +53,12 @@ export class CharacterMapper {
 
             skills.set(
                 skillDto.id,
-                this.dtoToSkill(skillRule, skillDto, stat.modifier, level)
+                this.dtoToSkill(
+                    skillRule as any,
+                    skillDto,
+                    stat.modifier,
+                    level
+                )
             );
         }
         return skills;

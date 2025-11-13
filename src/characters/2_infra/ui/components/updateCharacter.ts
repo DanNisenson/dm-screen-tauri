@@ -28,7 +28,7 @@ export const updateCharacter = async (
 
         if (Object.keys(creatureUpdates).length > 0) {
             const setClause = Object.keys(creatureUpdates)
-                .map((key, i) => `${key} = ?`)
+                .map((key) => `${key} = ?`)
                 .join(", ");
             const values = Object.values(creatureUpdates);
 

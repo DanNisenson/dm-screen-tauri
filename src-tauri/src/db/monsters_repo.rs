@@ -137,6 +137,13 @@ fn get_dice_string(
 }
 
 pub fn seed_monsters(conn: &mut Connection) -> Result<(), String> {
+    let monster_count: i64 = conn.query_row("SELECT COUNT(*) FROM monsters LIMIT 1", [], |row| row.get(0)).unwrap_or_default();
+
+    if monster_count != 0 {
+        println!("Monsters already seeded, skipping...");
+        return Ok(());
+    }
+
     #[cfg(debug_assertions)]
     println!("Seeding monsters");
 

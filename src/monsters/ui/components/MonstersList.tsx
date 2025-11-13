@@ -20,9 +20,7 @@ export default function MonstersList({
 }) {
     const [monsters, setMonsters] = useState<Monster[]>([]);
     const [page, setPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
     const [search, setSearch] = useState("");
-    const [shownPages, setShownPages] = useState<number[]>([]);
 
     useEffect(() => {
         const fetchMonsters = async () => {
@@ -33,33 +31,7 @@ export default function MonstersList({
             console.log("fetched monsters", mapped);
         };
         fetchMonsters();
-
-        if (page === 1) {
-            setShownPages([1, 2, 3]);
-            return;
-        } else if (page === totalPages) {
-            setShownPages([totalPages - 2, totalPages - 1, totalPages]);
-        } else {
-            setShownPages([page - 1, page, page + 1]);
-        }
-
-        const take = 40;
-
-        // fetchMonsters(page, take, search).then((list) => {
-        //     setMonsters(list);
-        //     // backend must return pagination values (total items)
-        //     setTotalPages(Math.ceil(list.length / take));
-        // });
-    }, [page, search, totalPages]);
-
-    const handlePreviousPage = () => {
-        if (page === 1) return;
-        setPage(page - 1);
-    };
-
-    const handleNextPage = () => {
-        setPage(page + 1);
-    };
+    }, [page, search]);
 
     const handleSearch = (value: string) => {
         setSearch(value);

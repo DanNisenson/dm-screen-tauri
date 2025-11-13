@@ -123,7 +123,7 @@ export class Monster extends MonsterSummary {
         typeId: number,
         crId: number,
         sizeId: number,
-        subtypeId: number,
+        _subtypeId: number,
         alignmentId: number,
         averageHitPoints: number,
         hitPointDice: MonsterHitPointDice,

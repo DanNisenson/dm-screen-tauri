@@ -18,32 +18,38 @@ export default function CharacterSummary({
     character: Character;
 }) {
     const nameChange = (e: FormEvent<HTMLDivElement>) => {
-        updateCharacter(character.id, { name: e.currentTarget.textContent });
+        updateCharacter(character.id, {
+            name: e.currentTarget.textContent ?? "",
+        });
     };
 
     const levelChange = (e: FormEvent<HTMLDivElement>) => {
         updateCharacter(character.id, {
-            level: Number(e.currentTarget.textContent),
+            level: Number(e.currentTarget.textContent ?? ""),
         });
     };
 
     const classChange = (e: FormEvent<HTMLDivElement>) => {
-        updateCharacter(character.id, { class: e.currentTarget.textContent });
+        updateCharacter(character.id, {
+            class: e.currentTarget.textContent ?? "",
+        });
     };
 
     const raceChange = (e: FormEvent<HTMLDivElement>) => {
-        updateCharacter(character.id, { race: e.currentTarget.textContent });
+        updateCharacter(character.id, {
+            race: e.currentTarget.textContent ?? "",
+        });
     };
 
     const hpChange = (e: FormEvent<HTMLDivElement>) => {
         updateCharacter(character.id, {
-            hp: Number(e.currentTarget.textContent),
+            hp: Number(e.currentTarget.textContent ?? ""),
         });
     };
 
     const acChange = (e: FormEvent<HTMLDivElement>) => {
         updateCharacter(character.id, {
-            ac: Number(e.currentTarget.textContent),
+            ac: Number(e.currentTarget.textContent ?? ""),
         });
     };
 
