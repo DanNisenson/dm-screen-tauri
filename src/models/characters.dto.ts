@@ -20,7 +20,7 @@ export interface CharacterDTO {
     createdAt: string;
     currentHp: number;
     equipment: string[];
-    maxHp: number;
+    hp: number;
     id: string;
     level: number;
     name: string;
@@ -29,5 +29,24 @@ export interface CharacterDTO {
     saves: CharacterSaveDTO[];
     skills: CharacterSkillDTO[];
     stats: CharacterStatDTO[];
+    updatedAt: string;
+}
+
+export interface CharacterDAO {
+    ac: number;
+    background: string;
+    class: string;
+    createdAt: string;
+    currentHp: number;
+    equipment: string[];
+    hp: number;
+    id: string;
+    level: number;
+    name: string;
+    notes: string;
+    race: string;
+    saves: string;
+    skills: string;
+    stats: string;
     updatedAt: string;
 }

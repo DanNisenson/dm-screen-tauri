@@ -73,9 +73,9 @@ const InlineCode: React.FC<Props> = ({ className, children }) => {
 
 const Lead: React.FC<Props> = ({ className, children }) => {
     return (
-        <p className={`text-xl text-muted-foreground ${className}`}>
+        <div className={`text-xl text-muted-foreground ${className}`}>
             {children}
-        </p>
+        </div>
     );
 };
 
@@ -87,9 +87,9 @@ const Large: React.FC<Props> = ({ className, children }) => {
 
 const Muted: React.FC<Props> = ({ className, children }) => {
     return (
-        <p className={`text-sm text-muted-foreground ${className}`}>
-            {children}.
-        </p>
+        <div className={`text-sm text-muted-foreground ${className}`}>
+            {children}
+        </div>
     );
 };
 
