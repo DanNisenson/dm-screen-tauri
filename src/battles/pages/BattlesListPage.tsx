@@ -1,4 +1,3 @@
-import { getCharacters } from "@/characters/1_application/get-characters.usecase";
 import { Card, CardContent, CardHeader } from "@/components/ui-custom/card";
 import { H1, H2, H3 } from "@/components/ui-custom/typography";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import Database from "@tauri-apps/plugin-sql";
 import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BattleRow } from "./battles.types";
+import { createBattle } from "./createBattle";
 
 export function BattlesListPage() {
     const [searchQ, setSearchQ] = useState<string>("");
@@ -33,23 +33,24 @@ export function BattlesListPage() {
         setBattles(battles);
     };
 
-    const createBattle = async () => {
-        const path = await invoke<string>("get_sqlite_db_path");
-        const db = await Database.load(`sqlite:${path}`);
-        const battleResult = await db.execute(
-            "INSERT INTO battles (name) VALUES ($1);",
-            [newBattleName]
-        );
-        const battleId = battleResult.lastInsertId;
-        const characters = await getCharacters();
-        let charsQuery = `INSERT INTO battle_participants (battle_id, creature_id) VALUES`;
-        const charsQueryParams = [];
-        for (let i = 0; i < characters.length; i++) {
-            charsQuery += " (?, ?)";
-            charsQuery += i < characters.length - 1 ? "," : ";";
-            charsQueryParams.push(battleId, characters[i].id);
-        }
-        await db.execute(charsQuery, charsQueryParams);
+    const handleCreateBattle = async () => {
+        await createBattle(newBattleName);
+        // const path = await invoke<string>("get_sqlite_db_path");
+        // const db = await Database.load(`sqlite:${path}`);
+        // const battleResult = await db.execute(
+        //     "INSERT INTO battles (name) VALUES ($1);",
+        //     [newBattleName]
+        // );
+        // const battleId = battleResult.lastInsertId;
+        // const characters = await getCharacters();
+        // let charsQuery = `INSERT INTO battle_participants (battle_id, creature_id) VALUES`;
+        // const charsQueryParams = [];
+        // for (let i = 0; i < characters.length; i++) {
+        //     charsQuery += " (?, ?)";
+        //     charsQuery += i < characters.length - 1 ? "," : ";";
+        //     charsQueryParams.push(battleId, characters[i].id);
+        // }
+        // await db.execute(charsQuery, charsQueryParams);
         setNewBattleName("");
         getBattles();
         setShowCreateModal(false);
@@ -112,7 +113,7 @@ export function BattlesListPage() {
                                     setNewBattleName(e.target.value)
                                 }
                             />
-                            <Button onClick={createBattle}>Create</Button>
+                            <Button onClick={handleCreateBattle}>Create</Button>
                         </CardContent>
                     </Card>
                 </div>
