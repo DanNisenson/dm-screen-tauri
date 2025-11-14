@@ -1,5 +1,9 @@
 import "./App.css";
-import { NavigationProvider, useNavigation } from "./context/navigation-context";
+import { DebugMenu } from "./components/debug/DebugMenu";
+import {
+    NavigationProvider,
+    useNavigation,
+} from "./context/navigation-context";
 import { RulesProvider, useRules } from "./context/rules-context";
 import { ThemeProvider } from "./context/theme-provider";
 import Layout from "./layout/layout";
@@ -13,6 +17,7 @@ function App() {
                     <Layout>
                         <WithRules>
                             <Content />
+                            <DebugMenu />
                         </WithRules>
                     </Layout>
                 </NavigationProvider>

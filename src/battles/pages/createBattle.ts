@@ -29,19 +29,26 @@ export const createBattle = async (newBattleName: string) => {
 
             // Get characters
             console.log("Fetching characters...");
-            const characters = await getCharacters();
+            const characters = await db.select<{ id: number }[]>(
+                "SELECT * FROM creatures WHERE type = 'character'"
+            );
+
             console.log(`Found ${characters.length} characters`);
+
+            console.log("characters", characters);
 
             if (characters.length > 0) {
                 // Prepare batch insert
-                const placeholders = characters.map(() => "(?, ?)").join(",");
-                const query = `INSERT INTO battle_participants (battle_id, creature_id) VALUES ${placeholders}`;
+                const placeholders = characters.map(() => "(?, ?)").join(", ");
+                const query = `INSERT INTO battle_participants (battle_id, creature_id) VALUES ${placeholders};`;
                 const params = characters.flatMap((char) => [
                     battleId,
                     char.id,
                 ]);
 
                 console.log("Inserting participants...");
+                console.log(query);
+                console.log(params);
                 await db.execute(query, params);
                 console.log("Participants inserted");
             } else {

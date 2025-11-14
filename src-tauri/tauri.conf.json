@@ -1,6 +1,6 @@
 {
     "$schema": "https://schema.tauri.app/config/2",
-    "productName": "dm-screen-tauri",
+    "productName": "DM screen",
     "version": "0.1.0",
     "identifier": "com.dan.dm-screen-tauri",
     "build": {
@@ -12,7 +12,7 @@
     "app": {
         "windows": [
             {
-                "title": "dm-screen-tauri",
+                "title": "DM screen",
                 "width": 1200,
                 "height": 800,
                 "maximized": true
@@ -25,12 +25,6 @@
     "bundle": {
         "active": true,
         "targets": "all",
-        "icon": [
-            "icons/32x32.png",
-            "icons/128x128.png",
-            "icons/128x128@2x.png",
-            "icons/icon.icns",
-            "icons/icon.ico"
-        ]
+        "icon": ["icons/dragon2.png"]
     }
 }

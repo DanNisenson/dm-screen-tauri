@@ -1,5 +1,10 @@
 import rules from "@/assets/rules.json";
-import { Card, CardContent, CardHeader } from "@/components/ui-custom/card";
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui-custom/card";
 import { H1, Lead } from "@/components/ui-custom/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,12 +36,15 @@ const conditions = rules.conditions;
 export function BattlePage({ id }: { id: number }) {
     const [battle, setBattle] = useState<BattleRow>(null as any);
     const [participants, setParticipants] = useState<Participant[]>([]);
+    const [showAddParticipant, setShowAddParticipant] =
+        useState<boolean>(false);
     const [showMonstersList, setShowMonstersList] = useState<boolean>(false);
     const [monster, setMonster] = useState<Monster | null>(null);
     const monstersListRef = useRef<HTMLDivElement>(null);
     const monsterDetailsRef = useRef<HTMLDivElement>(null);
 
     const closeSidePanel = () => {
+        setShowAddParticipant(false);
         setShowMonstersList(false);
         setMonster(null);
     };
@@ -81,6 +89,7 @@ export function BattlePage({ id }: { id: number }) {
         const monster = Monster.fromRow(row);
         setMonster(monster);
         setShowMonstersList(false);
+        setShowAddParticipant(false);
     };
 
     const insertMonsterParticipant = async (
@@ -190,6 +199,7 @@ export function BattlePage({ id }: { id: number }) {
     };
 
     const toggleMonstersList = () => {
+        setShowAddParticipant((v) => !v);
         setShowMonstersList((v) => !v);
         setMonster(null);
     };
@@ -338,15 +348,30 @@ export function BattlePage({ id }: { id: number }) {
                 </CardContent>
             </Card>
 
-            {showMonstersList ? (
+            {showAddParticipant ? (
                 <div
-                    className="absolute top-4 bottom-4 right-4"
+                    className="absolute top-4 bottom-4 right-4 flex flex-col gap-2"
                     ref={monstersListRef}
                 >
-                    <MonstersList
-                        selectMonster={addMonsterParticipant}
-                        close={closeSidePanel}
-                    />
+                    <Card size="sm" className="grid grid-cols-2 gap-2">
+                        <button
+                            onClick={() => {
+                                setShowMonstersList(true);
+                            }}
+                        >
+                            <CardTitle>Monsters</CardTitle>
+                        </button>
+                        <button>
+                            <CardTitle>Characters</CardTitle>
+                        </button>
+                    </Card>
+
+                    {showMonstersList ? (
+                        <MonstersList
+                            selectMonster={addMonsterParticipant}
+                            close={closeSidePanel}
+                        />
+                    ) : null}
                 </div>
             ) : null}
 

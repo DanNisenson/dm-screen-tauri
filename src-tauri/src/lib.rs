@@ -37,7 +37,8 @@ pub fn run() {
             commands::characters_cmd::get_characters,
             commands::monsters_cmd::get_monsters,
             commands::rules_cmd::get_rules,
-            commands::db_cmd::get_sqlite_db_path
+            commands::db_cmd::get_sqlite_db_path,
+            commands::system_cmd::get_system_info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -35,22 +35,7 @@ export function BattlesListPage() {
 
     const handleCreateBattle = async () => {
         await createBattle(newBattleName);
-        // const path = await invoke<string>("get_sqlite_db_path");
-        // const db = await Database.load(`sqlite:${path}`);
-        // const battleResult = await db.execute(
-        //     "INSERT INTO battles (name) VALUES ($1);",
-        //     [newBattleName]
-        // );
-        // const battleId = battleResult.lastInsertId;
-        // const characters = await getCharacters();
-        // let charsQuery = `INSERT INTO battle_participants (battle_id, creature_id) VALUES`;
-        // const charsQueryParams = [];
-        // for (let i = 0; i < characters.length; i++) {
-        //     charsQuery += " (?, ?)";
-        //     charsQuery += i < characters.length - 1 ? "," : ";";
-        //     charsQueryParams.push(battleId, characters[i].id);
-        // }
-        // await db.execute(charsQuery, charsQueryParams);
+
         setNewBattleName("");
         getBattles();
         setShowCreateModal(false);

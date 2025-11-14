@@ -18,6 +18,7 @@ export default function CharactersPage() {
         const mapper = new CharacterMapper();
         const characters = dtos.map((dto) => mapper.dtoToCharacter(dto));
         setCharacters(characters);
+        console.log("characters page", characters);
     };
 
     const addCharacter = async () => {
