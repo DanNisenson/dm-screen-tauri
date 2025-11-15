@@ -210,18 +210,18 @@ export function BattlePage({ id }: { id: number }) {
     };
 
     return (
-        <div>
-            <H1 className="pb-6">{battle?.name ?? "Unnamed battle"}</H1>
+        <div className="flex flex-col h-full">
+            <H1 className="pb-4">{battle?.name ?? "Unnamed battle"}</H1>
 
-            <div className="flex items-center gap-4 px-4 pb-2">
+            <div className="flex items-center gap-4 pb-2">
                 <Lead>Participants</Lead>
                 <Button variant="ghost" onClick={toggleMonstersList}>
                     <PlusIcon />
                 </Button>
             </div>
 
-            <Card className="flex flex-col gap-4 h-full">
-                <CardContent className="grid grid-cols-[repeat(8,fit-content)] gap-x-10 w-fit overflow-hidden">
+            <Card className="flex flex-col gap-4 h-full overflow-y-auto">
+                <CardContent className="grid grid-cols-[repeat(8,fit-content)] auto-rows-auto  gap-x-10 w-fit overflow-hidden">
                     <div className="grid grid-cols-subgrid col-span-8 px-4 border-b pb-2.5 mb-2">
                         <button
                             className="font-bold"
