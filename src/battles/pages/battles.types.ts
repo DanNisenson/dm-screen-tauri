@@ -80,7 +80,7 @@ export class Participant {
             row.initiative,
             row.name,
             row.notes,
-            row.total_damage,
+            row.total_damage ?? 0,
             row.type
         );
     }

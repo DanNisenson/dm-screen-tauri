@@ -1,5 +1,4 @@
 import { Character } from "@/characters/0_domain/character";
-import { CharacterMapper } from "@/characters/0_domain/dto-to-character";
 import CharacterSummary from "@/characters/2_infra/ui/components/CharacterSummary";
 import { getCharacters } from "@/characters/2_infra/ui/components/getCharacters";
 import { Button } from "@/components/ui/button";
@@ -14,11 +13,8 @@ export default function CharactersPage() {
     }, []);
 
     const getChars = async () => {
-        const dtos = await getCharacters();
-        const mapper = new CharacterMapper();
-        const characters = dtos.map((dto) => mapper.dtoToCharacter(dto));
+        const characters = await getCharacters();
         setCharacters(characters);
-        console.log("characters page", characters);
     };
 
     const addCharacter = async () => {

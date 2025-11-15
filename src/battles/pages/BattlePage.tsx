@@ -28,8 +28,11 @@ import { BattleRow, Participant, ParticipantRow } from "./battles.types";
 import deleteParticipantQuery from "./delete_participant.sql?raw";
 import getBattleQuery from "./get_battle.sql?raw";
 import getMonsterQuery from "./get_monster.sql?raw";
+import getParticipantsQuery from "./get_character_participants.sql?raw";
 import insertParticipantQuery from "./insert_participant.sql?raw";
 import updateParticipantQuery from "./update_participant.sql?raw";
+import CharactersList from "@/characters/2_infra/ui/components/CharactersList";
+import { Character } from "@/characters/0_domain/character";
 
 const conditions = rules.conditions;
 
@@ -82,6 +85,20 @@ export function BattlePage({ id }: { id: number }) {
         setParticipants(participants);
     };
 
+    const getParticipants = async () => {
+        const path = await invoke<string>("get_sqlite_db_path");
+        const db = await Database.load(`sqlite:${path}`);
+        const rows = await db.select<ParticipantRow[]>(getParticipantsQuery, [
+            id,
+        ]);
+        console.log("rows", rows);
+        const participants = rows.map((p: ParticipantRow) =>
+            Participant.fromRow(p)
+        );
+        console.log("participants", participants);
+        setParticipants(participants);
+    };
+
     const getMonsterById = async (id: number) => {
         const path = await invoke<string>("get_sqlite_db_path");
         const db = await Database.load(`sqlite:${path}`);
@@ -92,15 +109,16 @@ export function BattlePage({ id }: { id: number }) {
         setShowAddParticipant(false);
     };
 
-    const insertMonsterParticipant = async (
-        monster: Monster
-    ): Promise<Participant["id"]> => {
+    const insertParticipant = async (creature: {
+        id: string | number;
+    }): Promise<Participant["id"]> => {
         const path = await invoke<string>("get_sqlite_db_path");
         const db = await Database.load(`sqlite:${path}`);
         const result = await db.execute(insertParticipantQuery, [
             battle.id,
-            monster.id,
+            creature.id,
         ]);
+        getParticipants();
         return result.lastInsertId!;
     };
 
@@ -171,25 +189,6 @@ export function BattlePage({ id }: { id: number }) {
         updateParticipant(participantId, { concentration });
     };
 
-    const addMonsterParticipant = async (monster: Monster) => {
-        const id = await insertMonsterParticipant(monster);
-        const participant: Participant = {
-            id,
-            creatureId: monster.id,
-            name: monster.name,
-            ac: monster.armorClass,
-            hp: monster.averageHitPoints,
-            notes: "",
-            initiative: 0,
-            totalDamage: 0,
-            acMod: 0,
-            concentration: false,
-            condition: "",
-            type: "monster",
-        };
-        setParticipants([...participants, participant]);
-    };
-
     const removeParticipant = async (participantId: number) => {
         const newParticipants = participants.filter(
             (p) => p.id !== participantId
@@ -214,14 +213,14 @@ export function BattlePage({ id }: { id: number }) {
         <div>
             <H1 className="pb-6">{battle?.name ?? "Unnamed battle"}</H1>
 
-            <Card className="flex flex-col gap-4 h-full">
-                <CardHeader className="flex items-center gap-4">
-                    <Lead>Participants</Lead>
-                    <Button variant="ghost" onClick={toggleMonstersList}>
-                        <PlusIcon />
-                    </Button>
-                </CardHeader>
+            <div className="flex items-center gap-4 px-4 pb-2">
+                <Lead>Participants</Lead>
+                <Button variant="ghost" onClick={toggleMonstersList}>
+                    <PlusIcon />
+                </Button>
+            </div>
 
+            <Card className="flex flex-col gap-4 h-full">
                 <CardContent className="grid grid-cols-[repeat(8,fit-content)] gap-x-10 w-fit overflow-hidden">
                     <div className="grid grid-cols-subgrid col-span-8 px-4 border-b pb-2.5 mb-2">
                         <button
@@ -361,17 +360,26 @@ export function BattlePage({ id }: { id: number }) {
                         >
                             <CardTitle>Monsters</CardTitle>
                         </button>
-                        <button>
+                        <button
+                            onClick={() => {
+                                setShowMonstersList(false);
+                            }}
+                        >
                             <CardTitle>Characters</CardTitle>
                         </button>
                     </Card>
 
                     {showMonstersList ? (
                         <MonstersList
-                            selectMonster={addMonsterParticipant}
+                            selectMonster={insertParticipant}
                             close={closeSidePanel}
                         />
-                    ) : null}
+                    ) : (
+                        <CharactersList
+                            selectCharacter={insertParticipant}
+                            close={closeSidePanel}
+                        />
+                    )}
                 </div>
             ) : null}
 

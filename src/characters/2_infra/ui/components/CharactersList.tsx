@@ -1,16 +1,17 @@
+import { Character } from "@/characters/0_domain/character";
 import { Card, CardContent, CardHeader } from "@/components/ui-custom/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getCharactersInvoke } from "@/characters/2_infra/http/characters.adapter";
-import { Character } from "@/characters/0_domain/character";
 import { Separator } from "@radix-ui/react-separator";
 import { useEffect, useState } from "react";
+import { getCharacters } from "./getCharacters";
+import { Participant } from "@/battles/pages/battles.types";
 
 export default function CharactersList({
     selectCharacter,
     close,
 }: {
-    selectCharacter: (character: Character) => void;
+    selectCharacter: (creature: { id: string }) => Promise<Participant["id"]>;
     close?: () => void;
 }) {
     const [characters, setCharacters] = useState<Character[]>([]);
@@ -19,7 +20,7 @@ export default function CharactersList({
     useEffect(() => {
         const fetchCharacters = async () => {
             console.log("fetching characters");
-            const characters = await getCharactersInvoke();
+            const characters = await getCharacters();
 
             // Filter characters based on search term if provided
             const filtered = search
