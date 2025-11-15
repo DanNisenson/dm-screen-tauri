@@ -30,7 +30,12 @@ export default function MonstersList({
             setMonsters(mapped);
             console.log("fetched monsters", mapped);
         };
-        fetchMonsters();
+
+        try {
+            fetchMonsters();
+        } catch (error) {
+            console.error("Error fetching monsters", error);
+        }
     }, [page, search]);
 
     const handleSearch = (value: string) => {
