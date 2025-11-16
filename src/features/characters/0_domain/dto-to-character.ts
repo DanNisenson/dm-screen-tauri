@@ -1,3 +1,4 @@
+import rules from "@/assets/rules.json";
 import {
     CharacterDTO,
     CharacterSaveDTO,
@@ -6,7 +7,6 @@ import {
 } from "@/models/characters.dto";
 import { Skill } from "@/models/rules";
 import { getStatModifier } from "@/services/rules.service";
-import rules from "../../../src-tauri/resources/rules.json";
 import {
     Character,
     CharacterSave,

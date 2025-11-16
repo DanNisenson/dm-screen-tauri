@@ -4,7 +4,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui-custom/card";
-import { Monster } from "@/monsters/monster";
+import { Monster } from "@/features/monsters/monster";
 import StatsTable from "./StatsTable";
 import { Button } from "@/components/ui/button";
 

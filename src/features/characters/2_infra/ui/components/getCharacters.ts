@@ -1,5 +1,5 @@
-import { Character } from "@/characters/0_domain/character";
-import { CharacterMapper } from "@/characters/0_domain/dto-to-character";
+import { Character } from "@/features/characters/0_domain/character";
+import { CharacterMapper } from "@/features/characters/0_domain/dto-to-character";
 import { CharacterDAO, CharacterDTO } from "@/models/characters.dto";
 import { invoke } from "@tauri-apps/api/core";
 import Database from "@tauri-apps/plugin-sql";

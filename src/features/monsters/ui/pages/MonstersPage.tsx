@@ -4,7 +4,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui-custom/card";
-import { Monster } from "@/monsters/monster";
+import { Monster } from "@/features/monsters/monster";
 import { useState } from "react";
 import MonsterDetails from "../components/MonsterDetails";
 import MonstersList from "../components/MonstersList";

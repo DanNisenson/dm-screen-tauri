@@ -1,10 +1,5 @@
 import rules from "@/assets/rules.json";
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui-custom/card";
+import { Card, CardContent, CardTitle } from "@/components/ui-custom/card";
 import { H1, Lead } from "@/components/ui-custom/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,23 +11,22 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Monster, MonsterRow } from "@/monsters/monster";
-import MonsterDetails from "@/monsters/ui/components/MonsterDetails";
-import MonstersList from "@/monsters/ui/components/MonstersList";
+import CharactersList from "@/features/characters/2_infra/ui/components/CharactersList";
+import { Monster, MonsterRow } from "@/features/monsters/monster";
+import MonsterDetails from "@/features/monsters/ui/components/MonsterDetails";
+import MonstersList from "@/features/monsters/ui/components/MonstersList";
 import { Separator } from "@radix-ui/react-separator";
 import { invoke } from "@tauri-apps/api/core";
 import Database from "@tauri-apps/plugin-sql";
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BattleRow, Participant, ParticipantRow } from "./battles.types";
 import deleteParticipantQuery from "./delete_participant.sql?raw";
 import getBattleQuery from "./get_battle.sql?raw";
-import getMonsterQuery from "./get_monster.sql?raw";
 import getParticipantsQuery from "./get_character_participants.sql?raw";
+import getMonsterQuery from "./get_monster.sql?raw";
 import insertParticipantQuery from "./insert_participant.sql?raw";
 import updateParticipantQuery from "./update_participant.sql?raw";
-import CharactersList from "@/characters/2_infra/ui/components/CharactersList";
-import { Character } from "@/characters/0_domain/character";
 
 const conditions = rules.conditions;
 

@@ -6,8 +6,8 @@ import {
 } from "@/components/ui-custom/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getMonstersInvoke } from "@/monsters/integration/monsters.adapter";
-import { Monster } from "@/monsters/monster";
+import { getMonstersInvoke } from "@/features/monsters/integration/monsters.adapter";
+import { Monster } from "@/features/monsters/monster";
 import { Separator } from "@radix-ui/react-separator";
 import { useEffect, useState } from "react";
 
@@ -28,7 +28,7 @@ export default function MonstersList({
             const dtos = await getMonstersInvoke(25, search);
             const mapped = dtos.map((m) => Monster.fromDto(m));
             setMonsters(mapped);
-            console.log("fetched monsters", mapped);
+            console.log("mapped monsters", mapped);
         };
 
         try {

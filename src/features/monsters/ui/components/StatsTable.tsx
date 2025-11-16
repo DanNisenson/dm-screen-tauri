@@ -1,4 +1,4 @@
-import { MonsterStat, MonsterSave } from "@/monsters/monster";
+import { MonsterStat, MonsterSave } from "@/features/monsters/monster";
 
 export default function StatsTable({
     stats,

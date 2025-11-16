@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@radix-ui/react-separator";
 import { useEffect, useState } from "react";
 import { getCharacters } from "./getCharacters";
-import { Participant } from "@/battles/pages/battles.types";
+import { Participant } from "@/features/battles/pages/battles.types";
 
 export default function CharactersList({
     selectCharacter,
