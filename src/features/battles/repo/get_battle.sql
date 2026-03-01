@@ -25,6 +25,7 @@ WITH participants_cte AS (
 SELECT
     b.id,
     b.name,
+    b.notes,
     COALESCE(p.participants, '[]') AS participants
 FROM battles AS b
 LEFT JOIN participants_cte AS p ON b.id = p.battle_id

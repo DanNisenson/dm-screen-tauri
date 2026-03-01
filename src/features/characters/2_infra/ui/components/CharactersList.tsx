@@ -1,17 +1,16 @@
-import { Character } from "@/characters/0_domain/character";
 import { Card, CardContent, CardHeader } from "@/components/ui-custom/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@radix-ui/react-separator";
 import { useEffect, useState } from "react";
 import { getCharacters } from "./getCharacters";
-import { Participant } from "@/features/battles/pages/battles.types";
+import { Character } from "@/features/characters/0_domain/character";
 
 export default function CharactersList({
     selectCharacter,
     close,
 }: {
-    selectCharacter: (creature: { id: string }) => Promise<Participant["id"]>;
+    selectCharacter: (creature: { id: number }) => Promise<void>;
     close?: () => void;
 }) {
     const [characters, setCharacters] = useState<Character[]>([]);

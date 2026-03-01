@@ -4,7 +4,7 @@ export type BattleBase = {
     created_at: string;
     updated_at: string;
 };
-export type BattleRow = BattleBase & {
+export type BattleDAO = BattleBase & {
     participants: string;
 };
 export type Battle = BattleBase & {

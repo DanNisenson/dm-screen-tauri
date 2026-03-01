@@ -1,5 +1,6 @@
 import "./App.css";
 import { DebugMenu } from "./components/debug/DebugMenu";
+import { Toaster } from "./components/ui/sonner";
 import {
     NavigationProvider,
     useNavigation,
@@ -18,6 +19,7 @@ function App() {
                         <WithRules>
                             <Content />
                             <DebugMenu />
+                            <Toaster />
                         </WithRules>
                     </Layout>
                 </NavigationProvider>

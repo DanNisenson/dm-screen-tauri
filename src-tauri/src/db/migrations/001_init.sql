@@ -184,6 +184,7 @@ ON creature_condition_immunities (creature_id);
 CREATE TABLE IF NOT EXISTS battles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
+    notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

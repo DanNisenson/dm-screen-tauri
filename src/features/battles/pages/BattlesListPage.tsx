@@ -7,13 +7,13 @@ import { invoke } from "@tauri-apps/api/core";
 import Database from "@tauri-apps/plugin-sql";
 import { PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BattleRow } from "./battles.types";
+import { BattleDAO } from "./battles.types";
 import { createBattle } from "./createBattle";
 
 export function BattlesListPage() {
     const [searchQ, setSearchQ] = useState<string>("");
     const [newBattleName, setNewBattleName] = useState<string>("");
-    const [battles, setBattles] = useState<BattleRow[]>([]);
+    const [battles, setBattles] = useState<BattleDAO[]>([]);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const { navigate } = useNavigation();
 
@@ -29,7 +29,7 @@ export function BattlesListPage() {
             q = "%" + q + "%";
             query += " WHERE name LIKE $1";
         }
-        const battles = await db.select<BattleRow[]>(query, [q]);
+        const battles = await db.select<BattleDAO[]>(query, [q]);
         setBattles(battles);
     };
 

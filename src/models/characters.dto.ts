@@ -21,7 +21,7 @@ export interface CharacterDTO {
     currentHp: number;
     equipment: string[];
     hp: number;
-    id: string;
+    id: number;
     level: number;
     name: string;
     notes: string;
@@ -40,7 +40,7 @@ export interface CharacterDAO {
     currentHp: number;
     equipment: string[];
     hp: number;
-    id: string;
+    id: number;
     level: number;
     name: string;
     notes: string;

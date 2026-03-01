@@ -20,34 +20,36 @@ import { invoke } from "@tauri-apps/api/core";
 import Database from "@tauri-apps/plugin-sql";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { BattleRow, Participant, ParticipantRow } from "./battles.types";
-import deleteParticipantQuery from "./delete_participant.sql?raw";
-import getBattleQuery from "./get_battle.sql?raw";
-import getParticipantsQuery from "./get_character_participants.sql?raw";
-import getMonsterQuery from "./get_monster.sql?raw";
-import insertParticipantQuery from "./insert_participant.sql?raw";
-import updateParticipantQuery from "./update_participant.sql?raw";
+import { toast } from "sonner";
+import { Battle } from "../models/battle.model";
+import { Participant } from "../models/participant.model";
+import { battlesRepo } from "../repo/battles.repo";
+import { participantsRepo } from "../repo/participants.repo";
+import deleteParticipantQuery from "../repo/delete_participant.sql?raw";
+import getMonsterQuery from "@/features/monsters/get_monster.sql?raw";
+import insertParticipantQuery from "../repo/insert_participant.sql?raw";
+import updateParticipantQuery from "../repo/update_participant.sql?raw";
+import { ParticipantRow } from "./ParticipantRow";
+import { Textarea } from "@/components/ui/textarea";
 
 const conditions = rules.conditions;
 
 export function BattlePage({ id }: { id: number }) {
-    const [battle, setBattle] = useState<BattleRow>(null as any);
+    const [battle, setBattle] = useState<Battle | null>(null);
     const [participants, setParticipants] = useState<Participant[]>([]);
     const [showAddParticipant, setShowAddParticipant] =
         useState<boolean>(false);
+    const [selectedTab, setSelectedTab] = useState<"participants" | "notes">(
+        "participants",
+    );
     const [showMonstersList, setShowMonstersList] = useState<boolean>(false);
     const [monster, setMonster] = useState<Monster | null>(null);
     const monstersListRef = useRef<HTMLDivElement>(null);
     const monsterDetailsRef = useRef<HTMLDivElement>(null);
 
-    const closeSidePanel = () => {
-        setShowAddParticipant(false);
-        setShowMonstersList(false);
-        setMonster(null);
-    };
-
     useEffect(() => {
         getBattle();
+        getParticipants();
 
         const handleClickOutside = (event: MouseEvent) => {
             const target = event.target as Node;
@@ -69,28 +71,36 @@ export function BattlePage({ id }: { id: number }) {
     }, []);
 
     const getBattle = async () => {
-        const path = await invoke<string>("get_sqlite_db_path");
-        const db = await Database.load(`sqlite:${path}`);
-        const row = (await db.select<BattleRow[]>(getBattleQuery, [id]))[0];
-        setBattle(row);
-        const participants = JSON.parse(row.participants).map(
-            (p: ParticipantRow) => Participant.fromRow(p)
-        );
-        setParticipants(participants);
+        try {
+            const battle = await battlesRepo.getBattle(id);
+            setBattle(battle);
+        } catch (error) {
+            toast.error("Battle not found");
+            console.error(error);
+        }
     };
 
     const getParticipants = async () => {
-        const path = await invoke<string>("get_sqlite_db_path");
-        const db = await Database.load(`sqlite:${path}`);
-        const rows = await db.select<ParticipantRow[]>(getParticipantsQuery, [
-            id,
-        ]);
-        console.log("rows", rows);
-        const participants = rows.map((p: ParticipantRow) =>
-            Participant.fromRow(p)
-        );
-        console.log("participants", participants);
-        setParticipants(participants);
+        try {
+            const participants = await participantsRepo.getParticipants(id);
+            setParticipants(participants);
+        } catch (error) {
+            toast.error("Participants not found");
+            console.error(error);
+        }
+    };
+
+    const insertParticipant = async (creature: {
+        id: number;
+    }): Promise<void> => {
+        try {
+            if (!battle?.id) throw new Error("No battle ID found");
+            await participantsRepo.insertParticipant(battle?.id, creature.id);
+            await getParticipants();
+        } catch (error) {
+            toast.error("Unable to add participant");
+            console.error(error);
+        }
     };
 
     const getMonsterById = async (id: number) => {
@@ -103,19 +113,6 @@ export function BattlePage({ id }: { id: number }) {
         setShowAddParticipant(false);
     };
 
-    const insertParticipant = async (creature: {
-        id: string | number;
-    }): Promise<Participant["id"]> => {
-        const path = await invoke<string>("get_sqlite_db_path");
-        const db = await Database.load(`sqlite:${path}`);
-        const result = await db.execute(insertParticipantQuery, [
-            battle.id,
-            creature.id,
-        ]);
-        getParticipants();
-        return result.lastInsertId!;
-    };
-
     const deleteParticipant = async (id: Participant["id"]) => {
         const path = await invoke<string>("get_sqlite_db_path");
         const db = await Database.load(`sqlite:${path}`);
@@ -124,7 +121,7 @@ export function BattlePage({ id }: { id: number }) {
 
     const updateParticipant = async (
         id: Participant["id"],
-        update: Partial<Participant>
+        update: Partial<Participant>,
     ) => {
         const path = await invoke<string>("get_sqlite_db_path");
         const db = await Database.load(`sqlite:${path}`);
@@ -174,7 +171,7 @@ export function BattlePage({ id }: { id: number }) {
 
     const handleConcentrationChange = (
         participantId: number,
-        concentration: boolean
+        concentration: boolean,
     ) => {
         const newParticipants = participants.map((p) => {
             return p.id === participantId ? { ...p, concentration } : p;
@@ -185,10 +182,16 @@ export function BattlePage({ id }: { id: number }) {
 
     const removeParticipant = async (participantId: number) => {
         const newParticipants = participants.filter(
-            (p) => p.id !== participantId
+            (p) => p.id !== participantId,
         );
         setParticipants(newParticipants);
         deleteParticipant(participantId);
+    };
+
+    const closeSidePanel = () => {
+        setShowAddParticipant(false);
+        setShowMonstersList(false);
+        setMonster(null);
     };
 
     const toggleMonstersList = () => {
@@ -203,18 +206,27 @@ export function BattlePage({ id }: { id: number }) {
         setParticipants(newParticipants);
     };
 
-    return (
-        <div className="flex flex-col h-full">
-            <H1 className="pb-4">{battle?.name ?? "Unnamed battle"}</H1>
+    const tabOutput = () => {
+        switch (selectedTab) {
+            case "notes":
+                return;
+                Notes();
+            case "participants":
+            default:
+                return Participants();
+        }
+    };
 
-            <div className="flex items-center gap-4 pb-2">
-                <Lead>Participants</Lead>
-                <Button variant="ghost" onClick={toggleMonstersList}>
+    const Participants = () => {
+        return (
+            <>
+                <Button
+                    className="absolute top-3 right-3"
+                    variant="ghost"
+                    onClick={toggleMonstersList}
+                >
                     <PlusIcon />
                 </Button>
-            </div>
-
-            <Card className="flex flex-col gap-4 h-full overflow-y-auto">
                 <CardContent className="grid grid-cols-[repeat(8,fit-content)] auto-rows-auto  gap-x-10 w-fit overflow-hidden">
                     <div className="grid grid-cols-subgrid col-span-8 px-4 border-b pb-2.5 mb-2">
                         <button
@@ -237,109 +249,42 @@ export function BattlePage({ id }: { id: number }) {
                     <div className="grid grid-cols-subgrid col-span-8 overflow-y-auto">
                         {participants.map((p) => {
                             return (
-                                <Button
-                                    asChild
-                                    key={p.id}
-                                    variant="ghost"
-                                    className="grid grid-cols-subgrid col-span-8 text-start gap-x-10 h-fit cursor-pointer"
-                                    onClick={() => getMonsterById(p.creatureId)}
-                                >
-                                    <div>
-                                        <Input
-                                            type="text"
-                                            maxLength={2}
-                                            className="w-12"
-                                            value={
-                                                !p.initiative
-                                                    ? ""
-                                                    : p.initiative.toString()
-                                            }
-                                            onChange={(e) =>
-                                                handleInitiativeChange(
-                                                    p.id,
-                                                    e.target.value
-                                                )
-                                            }
-                                            onClick={(e) => e.stopPropagation()}
-                                            onKeyUp={(e) =>
-                                                e.code === "Enter" &&
-                                                sortParticipants()
-                                            }
-                                        />
-                                        <div>{p.name}</div>
-                                        <Input
-                                            type="text"
-                                            maxLength={3}
-                                            className="w-12"
-                                            onKeyDown={(e) =>
-                                                setDamage(p.id, e as any)
-                                            }
-                                            onClick={(e) => e.stopPropagation()}
-                                        />
-                                        <div className="flex">
-                                            <div>
-                                                {p.hp - p.totalDamage}/{p.hp}
-                                            </div>
-                                        </div>
-                                        <div>{p.ac}</div>
-                                        <div>
-                                            <Input
-                                                type="checkbox"
-                                                className="w-fit cursor-pointer"
-                                                checked={!!p.concentration}
-                                                onChange={(e) =>
-                                                    handleConcentrationChange(
-                                                        p.id,
-                                                        e.target.checked
-                                                    )
-                                                }
-                                                onClick={(e) =>
-                                                    e.stopPropagation()
-                                                }
-                                            />
-                                        </div>
-                                        <div>
-                                            <Select>
-                                                <SelectTrigger className="w-[180px]">
-                                                    <SelectValue placeholder="" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectGroup>
-                                                        {conditions.map(
-                                                            ({
-                                                                definition,
-                                                            }) => (
-                                                                <SelectItem
-                                                                    key={
-                                                                        definition.id
-                                                                    }
-                                                                    value={definition.id.toString()}
-                                                                >
-                                                                    {
-                                                                        definition.name
-                                                                    }
-                                                                </SelectItem>
-                                                            )
-                                                        )}
-                                                    </SelectGroup>
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <button
-                                            onClick={(e) => {
-                                                removeParticipant(p.id);
-                                                e.stopPropagation();
-                                            }}
-                                        >
-                                            <Trash2Icon />
-                                        </button>
-                                    </div>
-                                </Button>
+                                <ParticipantRow
+                                    participant={p}
+                                    handleInitiativeChange={
+                                        handleInitiativeChange
+                                    }
+                                    sortParticipants={sortParticipants}
+                                    getMonsterById={getMonsterById}
+                                    setDamage={setDamage}
+                                    handleConcentrationChange={
+                                        handleConcentrationChange
+                                    }
+                                    removeParticipant={removeParticipant}
+                                />
                             );
                         })}
                     </div>
                 </CardContent>
-            </Card>
+            </>
+        );
+    };
+
+    const Notes = () => {
+        return <Textarea value={battle?.notes} placeholder="Notes..." />;
+    };
+
+    return (
+        <div className="flex flex-col h-full">
+            <H1 className="pb-4">{battle?.name ?? "Unnamed battle"}</H1>
+
+            <div className="flex items-center gap-4 pb-2">
+                <button>
+                    <Lead>Participants</Lead>
+                </button>
+            </div>
+
+            <Card className="relative flex flex-col gap-4 h-full overflow-y-auto"></Card>
 
             {showAddParticipant ? (
                 <div
