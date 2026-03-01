@@ -19,7 +19,7 @@ type ParticipantRowProps = {
     setDamage: (participantId: number, ev: KeyboardEvent) => void;
     handleConcentrationChange: (
         participantId: number,
-        concentration: boolean
+        concentration: boolean,
     ) => void;
     removeParticipant: (participantId: number) => void;
 };
@@ -102,7 +102,7 @@ export function ParticipantRow({
                     e.stopPropagation();
                 }}
             >
-                <Trash2Icon />
+                <Trash2Icon className="size-4" />
             </button>
         </div>
     );

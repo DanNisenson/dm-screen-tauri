@@ -25,6 +25,16 @@ const getBattle = async (id: number): Promise<Battle> => {
     return Battle.fromDAO(daos[0]);
 };
 
+const updateBattle = async (battle: Battle): Promise<void> => {
+    const query = `
+        UPDATE battles
+        SET name = $1, notes = $2, updated_at = datetime('now')
+        WHERE id = $3;`;
+
+    await DB.execute(query, [battle.name, battle.notes, battle.id]);
+};
+
 export const battlesRepo = {
     getBattle,
+    updateBattle,
 };

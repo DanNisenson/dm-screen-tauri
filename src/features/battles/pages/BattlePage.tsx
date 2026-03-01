@@ -19,7 +19,7 @@ import { Separator } from "@radix-ui/react-separator";
 import { invoke } from "@tauri-apps/api/core";
 import Database from "@tauri-apps/plugin-sql";
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Battle } from "../models/battle.model";
 import { Participant } from "../models/participant.model";
@@ -76,6 +76,16 @@ export function BattlePage({ id }: { id: number }) {
             setBattle(battle);
         } catch (error) {
             toast.error("Battle not found");
+            console.error(error);
+        }
+    };
+
+    const updateBattle = async (battle: Battle): Promise<void> => {
+        try {
+            await battlesRepo.updateBattle(battle);
+            await getBattle();
+        } catch (error) {
+            toast.error("Unable to update battle");
             console.error(error);
         }
     };
@@ -206,11 +216,15 @@ export function BattlePage({ id }: { id: number }) {
         setParticipants(newParticipants);
     };
 
-    const tabOutput = () => {
+    const handleNotesChange = (ev: ChangeEvent<HTMLTextAreaElement>) => {
+        const value = ev.target.value;
+        setBattle((b) => ({ ...b!, notes: value }));
+    };
+
+    const MainPane = () => {
         switch (selectedTab) {
             case "notes":
-                return;
-                Notes();
+                return Notes();
             case "participants":
             default:
                 return Participants();
@@ -246,7 +260,7 @@ export function BattlePage({ id }: { id: number }) {
 
                     <Separator className="col-span-8" />
 
-                    <div className="grid grid-cols-subgrid col-span-8 overflow-y-auto">
+                    <div className="grid grid-cols-subgrid col-span-8 overflow-y-auto gap-2">
                         {participants.map((p) => {
                             return (
                                 <ParticipantRow
@@ -271,7 +285,14 @@ export function BattlePage({ id }: { id: number }) {
     };
 
     const Notes = () => {
-        return <Textarea value={battle?.notes} placeholder="Notes..." />;
+        return (
+            <Textarea
+                value={battle?.notes}
+                onChange={handleNotesChange}
+                onBlur={() => updateBattle(battle!)}
+                placeholder="Notes..."
+            />
+        );
     };
 
     return (
@@ -279,12 +300,17 @@ export function BattlePage({ id }: { id: number }) {
             <H1 className="pb-4">{battle?.name ?? "Unnamed battle"}</H1>
 
             <div className="flex items-center gap-4 pb-2">
-                <button>
+                <button onClick={() => setSelectedTab("participants")}>
                     <Lead>Participants</Lead>
+                </button>
+                <button onClick={() => setSelectedTab("notes")}>
+                    <Lead>Notes</Lead>
                 </button>
             </div>
 
-            <Card className="relative flex flex-col gap-4 h-full overflow-y-auto"></Card>
+            <Card className="relative flex flex-col gap-4 h-full overflow-y-auto">
+                {MainPane()}
+            </Card>
 
             {showAddParticipant ? (
                 <div
